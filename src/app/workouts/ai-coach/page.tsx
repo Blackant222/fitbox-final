@@ -128,11 +128,13 @@ export default function AiCoachPage() {
                 <Label htmlFor="duration">مدت زمان هر جلسه (دقیقه)</Label>
                 <Select dir="rtl" value={durationPerSession} onValueChange={setDurationPerSession}>
                   <SelectTrigger id="duration"><SelectValue /></SelectTrigger>
-                  <SelectItem value="30">۳۰ دقیقه</SelectItem>
-                  <SelectItem value="45">۴۵ دقیقه</SelectItem>
-                  <SelectItem value="60">۶۰ دقیقه</SelectItem>
-                  <SelectItem value="75">۷۵ دقیقه</SelectItem>
-                  <SelectItem value="90">۹۰ دقیقه</SelectItem>
+                  <SelectContent>
+                    <SelectItem value="30">۳۰ دقیقه</SelectItem>
+                    <SelectItem value="45">۴۵ دقیقه</SelectItem>
+                    <SelectItem value="60">۶۰ دقیقه</SelectItem>
+                    <SelectItem value="75">۷۵ دقیقه</SelectItem>
+                    <SelectItem value="90">۹۰ دقیقه</SelectItem>
+                  </SelectContent>
                 </Select>
               </div>
             </div>
