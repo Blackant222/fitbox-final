@@ -12,8 +12,16 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
   const pathname = usePathname();
   const router = useRouter();
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isClient) {
+      return;
+    }
     // This is a mock check. In a real app, you'd check a token or session.
     const onboardingComplete = localStorage.getItem('onboardingComplete') === 'true';
 
@@ -28,9 +36,9 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     } else {
       setIsCheckingAuth(false);
     }
-  }, [pathname, router]);
+  }, [pathname, router, isClient]);
 
-  if (isCheckingAuth) {
+  if (isClient && isCheckingAuth) {
     return (
       <div className="flex justify-center bg-muted/40">
         <div className="relative flex h-screen w-full max-w-md flex-col items-center justify-center bg-background shadow-2xl">
@@ -49,6 +57,11 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
             </div>
         </div>
     )
+  }
+
+  // Prevents flash of main layout before redirect
+  if (!isClient || isCheckingAuth) {
+    return null;
   }
 
   return (
