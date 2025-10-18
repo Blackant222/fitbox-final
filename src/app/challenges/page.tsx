@@ -4,7 +4,7 @@
 import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Award, Filter, Flame, Plus, Users, Zap, Bot, Star } from 'lucide-react';
+import { Award, Filter, Flame, Plus, Users, Zap, Bot, Star, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { Progress } from '@/components/ui/progress';
 import {
