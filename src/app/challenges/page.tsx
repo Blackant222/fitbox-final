@@ -72,7 +72,7 @@ export default function ChallengesPage() {
   });
 
   return (
-    <div className="container mx-auto p-4 md:p-6 pb-24 relative">
+    <div className="container mx-auto p-4 md:p-6 pb-24 relative space-y-6">
        <Card className="glass-card mb-6 border-primary/30 bg-primary/10">
         <CardHeader>
           <CardTitle>چالش فعال شما</CardTitle>
@@ -89,6 +89,18 @@ export default function ChallengesPage() {
             </Button>
         </CardContent>
       </Card>
+
+      <Link href="/teams">
+        <Card className="glass-card hover:bg-muted/30 transition-colors cursor-pointer">
+            <CardHeader className="flex flex-row items-center justify-between">
+                <div className="space-y-1">
+                    <CardTitle>چالش‌های تیمی</CardTitle>
+                    <CardDescription>با دوستان خود رقابت کنید.</CardDescription>
+                </div>
+                <Users className="h-8 w-8 text-blue-400" />
+            </CardHeader>
+        </Card>
+      </Link>
       
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-xl font-bold">کاوش در چالش‌ها</h2>

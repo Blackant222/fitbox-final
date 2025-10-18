@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import CaloriesOverview from '@/components/dashboard/calories-overview';
 import StatCard from '@/components/dashboard/stat-card';
-import { Dumbbell, Flame, Trophy, Lightbulb, Pizza, Clock, Award } from 'lucide-react';
+import { Dumbbell, Flame, Trophy, Lightbulb, Pizza, Clock, Award, Users } from 'lucide-react';
 import type { ImagePlaceholder } from '@/lib/placeholder-images';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
@@ -55,6 +55,12 @@ const aiTips = [
   'برای افزایش انگیزه، یک هدف کوچک و قابل دستیابی برای این هفته تعیین کنید.',
   'نوشیدن آب کافی در طول روز به بهبود عملکرد ورزشی شما کمک می‌کند.',
 ];
+
+const teamData = {
+    name: 'تیم قهرمانان',
+    progress: 80,
+    rank: 1,
+}
 
 export default function DashboardPage() {
   return (
@@ -97,14 +103,18 @@ export default function DashboardPage() {
         >
             <Progress value={(5/30)*100} className="mt-2 h-2" />
         </StatCard>
-         <StatCard
-          title="وضعیت روزه"
-          value="۴ ساعت"
-          icon={Clock}
-          footer="مانده در ۱۶:۸"
-          color="text-primary"
-          className="col-span-1"
-        />
+        <Link href="/teams/1" className="col-span-1">
+            <StatCard
+              title="تیم من"
+              value={teamData.name}
+              icon={Users}
+              footer={`رتبه ${teamData.rank} | ${teamData.progress}% کامل`}
+              color="text-blue-400"
+              className="h-full"
+            >
+                <Progress value={teamData.progress} className="mt-2 h-2" />
+            </StatCard>
+        </Link>
         <Card className="glass-card col-span-1 flex flex-col items-center justify-center text-center p-4">
             <div className="flex items-center gap-2">
                 <Lightbulb className="text-yellow-400" />
