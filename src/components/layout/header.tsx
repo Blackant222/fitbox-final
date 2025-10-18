@@ -6,6 +6,7 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { AppLogo } from '@/components/icons';
 import type { ImagePlaceholder } from '@/lib/placeholder-images';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import Link from 'next/link';
 
 const userAvatar: ImagePlaceholder | undefined = PlaceHolderImages.find(
   (p) => p.id === 'user-avatar'
@@ -21,10 +22,12 @@ export default function Header() {
         </div>
         <div className="flex flex-1 items-center justify-end gap-2">
           <ThemeToggle />
-          <Avatar className="h-9 w-9">
-            {userAvatar && <AvatarImage src={userAvatar.imageUrl} alt="User avatar" />}
-            <AvatarFallback>U</AvatarFallback>
-          </Avatar>
+          <Link href="/settings">
+             <Avatar className="h-9 w-9">
+              {userAvatar && <AvatarImage src={userAvatar.imageUrl} alt="User avatar" />}
+              <AvatarFallback>U</AvatarFallback>
+            </Avatar>
+          </Link>
         </div>
       </div>
     </header>
