@@ -1,71 +1,51 @@
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "@/components/ui/chart"
-import { Flame, Pizza, Zap } from "lucide-react"
+import { Flame } from "lucide-react"
 import { Pie, PieChart, Cell } from "recharts"
 
 const chartData = [
-  { name: "مصرفی", value: 1800, fill: "var(--color-consumed)" },
-  { name: "باقی‌مانده", value: 700, fill: "var(--color-remaining)" },
+  { name: "مصرفی", value: 1800, fill: "var(--color-accent)" },
+  { name: "باقی‌مانده", value: 700, fill: "var(--color-muted)" },
 ]
 
-const chartConfig = {
-  consumed: {
-    label: "مصرفی",
-    color: "hsl(var(--primary))",
-  },
-  remaining: {
-    label: "باقی‌مانده",
-    color: "hsl(var(--muted))",
-  },
-}
-
 export default function CaloriesOverview() {
+  const totalCalories = chartData.reduce((acc, item) => acc + item.value, 0);
+  const consumedCalories = chartData.find(item => item.name === "مصرفی")?.value || 0;
+
   return (
     <Card className="glass-card flex flex-col h-full">
       <CardHeader className="items-center pb-0">
         <CardTitle>خلاصه کالری امروز</CardTitle>
       </CardHeader>
-      <CardContent className="flex-1 flex items-center justify-center pb-0">
-        <ChartContainer
-          config={chartConfig}
-          className="mx-auto aspect-square max-h-[250px]"
-        >
-          <PieChart>
-            <ChartTooltip
-              cursor={false}
-              content={<ChartTooltipContent hideLabel />}
-            />
+      <CardContent className="flex-1 flex items-center justify-center p-0 relative">
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+            <p className="text-3xl font-bold">{consumedCalories}</p>
+            <p className="text-sm text-muted-foreground">مصرفی</p>
+        </div>
+        <PieChart width={200} height={200}>
             <Pie
               data={chartData}
               dataKey="value"
               nameKey="name"
-              innerRadius={60}
-              strokeWidth={5}
+              cx="50%"
+              cy="50%"
+              startAngle={90}
+              endAngle={450}
+              innerRadius={70}
+              outerRadius={85}
+              paddingAngle={0}
+              stroke="none"
             >
-               <Cell key="cell-0" fill="var(--color-consumed)" />
-               <Cell key="cell-1" fill="var(--color-remaining)" />
+               <Cell key="cell-0" fill="var(--color-accent)" className="transition-colors" />
+               <Cell key="cell-1" fill="hsl(var(--muted))" className="transition-colors" />
             </Pie>
           </PieChart>
-        </ChartContainer>
       </CardContent>
-      <div className="p-4 flex justify-around">
+      <div className="p-4 pt-0 flex justify-around items-center">
           <div className="text-center">
-              <p className="text-sm text-muted-foreground">هدف</p>
-              <p className="font-bold text-lg flex items-center gap-1 justify-center"><Flame className="w-4 h-4 text-orange-400" /> 2,500</p>
-          </div>
-          <div className="text-center">
-              <p className="text-sm text-muted-foreground">مصرفی</p>
-              <p className="font-bold text-lg flex items-center gap-1 justify-center"><Pizza className="w-4 h-4 text-green-400" /> 1,800</p>
-          </div>
-          <div className="text-center">
-              <p className="text-sm text-muted-foreground">سوزانده</p>
-              <p className="font-bold text-lg flex items-center gap-1 justify-center"><Zap className="w-4 h-4 text-blue-400" /> 350</p>
+              <p className="text-sm text-muted-foreground flex items-center gap-1 justify-center"><Flame className="w-4 h-4 text-orange-400" /> هدف</p>
+              <p className="font-bold text-lg">۲,۵۰۰</p>
           </div>
       </div>
     </Card>

@@ -9,6 +9,7 @@ interface StatCardProps {
   footer: string
   color?: string
   children?: React.ReactNode
+  className?: string
 }
 
 export default function StatCard({
@@ -18,20 +19,21 @@ export default function StatCard({
   footer,
   color,
   children,
+  className
 }: StatCardProps) {
   return (
-    <Card className="glass-card flex flex-col">
+    <Card className={cn("glass-card flex flex-col", className)}>
       <CardHeader className="pb-2">
-        <CardTitle className="text-base font-medium flex justify-between items-center">
+        <CardTitle className="text-sm font-medium flex justify-between items-center text-muted-foreground">
           {title}
-          <Icon className={cn("h-5 w-5 text-muted-foreground", color)} />
+          <Icon className={cn("h-5 w-5", color)} />
         </CardTitle>
       </CardHeader>
       <CardContent className="flex-1">
-        <div className="text-4xl font-bold">{value}</div>
+        <div className="text-2xl font-bold">{value}</div>
         {children}
       </CardContent>
-      <CardFooter>
+      <CardFooter className="pt-2">
         <p className="text-xs text-muted-foreground">{footer}</p>
       </CardFooter>
     </Card>

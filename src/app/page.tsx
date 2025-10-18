@@ -12,14 +12,15 @@ import {
   CarouselPrevious,
 } from '@/components/ui/carousel';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
 import CaloriesOverview from '@/components/dashboard/calories-overview';
 import StatCard from '@/components/dashboard/stat-card';
-import { Dumbbell, Flame, Zap, Trophy, Lightbulb, Pizza, Clock } from 'lucide-react';
+import { Dumbbell, Flame, Trophy, Lightbulb, Pizza, Clock, Award } from 'lucide-react';
 import type { ImagePlaceholder } from '@/lib/placeholder-images';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
+import Link from 'next/link';
 
 const userAvatar: ImagePlaceholder | undefined = PlaceHolderImages.find(
   (p) => p.id === 'user-avatar'
@@ -27,106 +28,90 @@ const userAvatar: ImagePlaceholder | undefined = PlaceHolderImages.find(
 
 const recentActivities = [
   {
+    icon: Pizza,
+    title: 'وعده غذایی ثبت شد',
+    details: 'ناهار: ۴۵۰ کیلوکالری',
+    time: '۱ ساعت پیش',
+    href: '/nutrition',
+  },
+  {
+    icon: Trophy,
+    title: 'چالش روز ۳ انجام شد',
+    details: 'چالش ۳۰ روزه تناسب اندام',
+    time: '۳ ساعت پیش',
+    href: '/challenges',
+  },
+  {
     icon: Dumbbell,
     title: 'تمرین قدرتی',
     details: '۳ ست، ۱۰ تکرار پرس سینه',
-    time: '۵ دقیقه پیش',
-  },
-  {
-    icon: Pizza,
-    title: 'ناهار',
-    details: 'سالاد مرغ - ۴۵۰ کالری',
-    time: '۲ ساعت پیش',
-  },
-  {
-    icon: Clock,
-    title: 'شروع روزه',
-    details: 'روزه ۱۶:۸',
-    time: '۸ ساعت پیش',
+    time: 'دیروز',
+    href: '/workouts',
   },
 ];
 
 const aiTips = [
+  'عالیه علی! برای امروز یک کشش ۱۰ دقیقه‌ای رو امتحان کن!',
   'برای افزایش انگیزه، یک هدف کوچک و قابل دستیابی برای این هفته تعیین کنید.',
   'نوشیدن آب کافی در طول روز به بهبود عملکرد ورزشی شما کمک می‌کند.',
-  'یک پیاده‌روی کوتاه بعد از ناهار می‌تواند به هضم غذا و افزایش انرژی کمک کند.',
 ];
 
 export default function DashboardPage() {
   return (
-    <div className="flex flex-col gap-8 p-4 md:p-6 pb-24">
+    <div className="flex flex-col gap-4 p-4 md:p-6 pb-24">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">سلام، کاربر عزیز!</h1>
+          <h1 className="text-2xl font-bold tracking-tight">سلام، علی!</h1>
           <p className="text-muted-foreground">امروز برای موفقیت آماده‌ای؟</p>
         </div>
         <Avatar className="h-12 w-12">
            {userAvatar && <AvatarImage src={userAvatar.imageUrl} alt="User avatar" />}
-          <AvatarFallback>U</AvatarFallback>
+          <AvatarFallback>A</AvatarFallback>
         </Avatar>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-        <div className="md:col-span-2 lg:col-span-2">
+      <div className="grid grid-cols-2 grid-rows-auto gap-4">
+        <div className="col-span-2">
            <CaloriesOverview />
         </div>
         <StatCard
-          title="روند تمرین"
-          value="۱۲ روز"
+          title="حجم تمرین"
+          value="۱۲۰۰ کیلوگرم"
           icon={Flame}
-          footer="عالی ادامه بده!"
+          footer="این هفته"
           color="text-orange-400"
-        />
+          className="col-span-1"
+        >
+            <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
+                <Award className="w-4 h-4 text-yellow-400" />
+                <span>۳ روز متوالی</span>
+            </div>
+        </StatCard>
         <StatCard
           title="چالش فعال"
-          value="۷۵٪"
+          value="روز ۵/۳۰"
           icon={Trophy}
           footer="چالش ۳۰ روزه"
           color="text-yellow-400"
-        />
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-        <div className="md:col-span-2">
-            <Card className="glass-card h-full">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Lightbulb className="text-yellow-400" />
-                  نکته روز
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <Carousel
-                  opts={{
-                    align: 'start',
-                    loop: true,
-                  }}
-                  className="w-full"
-                >
-                  <CarouselContent>
-                    {aiTips.map((tip, index) => (
-                      <CarouselItem key={index} className="flex items-center justify-center text-center p-6">
-                        <p className="text-lg font-medium">{tip}</p>
-                      </CarouselItem>
-                    ))}
-                  </CarouselContent>
-                  <CarouselPrevious className="start-0" />
-                  <CarouselNext className="end-0" />
-                </Carousel>
-              </CardContent>
-            </Card>
-        </div>
-        <StatCard
-          title="وضعیت روزه"
-          value="۳:۴۵:۱۰"
-          icon={Clock}
-          footer="مانده تا پایان"
-          color="text-purple-400"
+          className="col-span-1"
         >
-          <Button variant="outline" size="sm" className="mt-4">
-            پایان روزه
-          </Button>
+            <Progress value={(5/30)*100} className="mt-2 h-2" />
         </StatCard>
+         <StatCard
+          title="وضعیت روزه"
+          value="۴ ساعت"
+          icon={Clock}
+          footer="مانده در ۱۶:۸"
+          color="text-primary"
+          className="col-span-1"
+        />
+        <Card className="glass-card col-span-1 flex flex-col items-center justify-center text-center p-4">
+            <div className="flex items-center gap-2">
+                <Lightbulb className="text-yellow-400" />
+                <h3 className="font-semibold">نکته هوش مصنوعی</h3>
+            </div>
+            <p className="text-sm text-muted-foreground mt-2">{aiTips[0]}</p>
+        </Card>
       </div>
       
       <Card className="glass-card">
@@ -136,7 +121,7 @@ export default function DashboardPage() {
         <CardContent>
           <div className="space-y-4">
             {recentActivities.map((activity, index) => (
-              <div key={index} className="flex items-start gap-4">
+              <Link href={activity.href} key={index} className="flex items-start gap-4 transition-colors hover:bg-muted/50 p-2 rounded-lg -m-2">
                 <div className="bg-muted rounded-full p-2">
                   <activity.icon className="h-5 w-5 text-muted-foreground" />
                 </div>
@@ -145,7 +130,7 @@ export default function DashboardPage() {
                   <p className="text-sm text-muted-foreground">{activity.details}</p>
                 </div>
                 <p className="text-xs text-muted-foreground whitespace-nowrap">{activity.time}</p>
-              </div>
+              </Link>
             ))}
           </div>
         </CardContent>
