@@ -60,6 +60,12 @@ export default function StepCompletion({ data, onFinish, onBack }: Props) {
     getRecommendations();
   }, [data, toast]);
 
+  const handleFinishWithStorage = () => {
+      localStorage.setItem('onboardingComplete', 'true');
+      localStorage.setItem('userData', JSON.stringify(data));
+      onFinish();
+  }
+
   return (
     <Card className="glass-card text-center">
       <CardHeader>
@@ -94,7 +100,7 @@ export default function StepCompletion({ data, onFinish, onBack }: Props) {
         <Button variant="outline" onClick={onBack} disabled={isLoading}>
           بازگشت
         </Button>
-        <Button onClick={onFinish} disabled={isLoading}>
+        <Button onClick={handleFinishWithStorage} disabled={isLoading}>
             شروع کنیم!
         </Button>
       </CardFooter>
