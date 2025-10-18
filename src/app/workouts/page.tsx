@@ -4,7 +4,7 @@ import React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Dumbbell, Plus, Search, Star, History, Lightbulb } from 'lucide-react';
+import { Dumbbell, Plus, Search, Star, History, Lightbulb, Bot } from 'lucide-react';
 import Link from 'next/link';
 
 const recentWorkouts = [
@@ -62,19 +62,21 @@ export default function WorkoutsPage() {
           </Button>
         </div>
 
-        {/* AI Routine Card */}
-        <Card className="glass-card bg-primary/10 border-primary/30">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <Lightbulb className="text-yellow-400" />
-              {aiSuggestion.title}
-            </CardTitle>
-            <CardDescription>{aiSuggestion.details}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button className="w-full">شروع تمرین پیشنهادی</Button>
-          </CardContent>
-        </Card>
+        <Link href="/workouts/ai-coach">
+            <Card className="glass-card bg-primary/10 border-primary/30 hover:bg-primary/20 transition-colors">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <Bot className="text-primary" />
+                  مربی هوش مصنوعی
+                </CardTitle>
+                <CardDescription>برنامه تمرینی ۳۰ روزه شخصی خود را بسازید.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button className="w-full">شروع کن</Button>
+              </CardContent>
+            </Card>
+        </Link>
+
 
         {/* Recent Logs */}
         <div className="flex justify-between items-center mt-4">
