@@ -6,22 +6,26 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Mic, Upload, X } from 'lucide-react';
+import { Mic, Upload, X, ArrowLeft, Loader2, Sparkles } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { aiCaptionPhotoUpload } from '@/ai/flows/ai-caption-photo-upload';
 
 export default function NewWorkoutPage() {
   const { toast } = useToast();
+  const router = useRouter();
   const [exerciseName, setExerciseName] = useState('');
   const [sets, setSets] = useState('');
   const [reps, setReps] = useState('');
   const [weight, setWeight] = useState('');
   const [photo, setPhoto] = useState<string | null>(null);
   const [aiCaption, setAiCaption] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+  const [isCaptioning, setIsCaptioning] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleSave = () => {
-    // Basic validation
     if (!exerciseName || !sets || !reps || !weight) {
       toast({
         variant: "destructive",
@@ -30,37 +34,64 @@ export default function NewWorkoutPage() {
       });
       return;
     }
-
-    // Logic to save the workout
-    console.log({ exerciseName, sets, reps, weight, photo, aiCaption });
-
-    toast({
-      title: "موفقیت",
-      description: "تمرین شما با موفقیت ذخیره شد!",
-    });
-    // Here you would typically redirect or clear the form
+    setIsSaving(true);
+    // Simulate saving
+    setTimeout(() => {
+        toast({
+        title: "موفقیت",
+        description: "تمرین شما با موفقیت ذخیره شد!",
+        });
+        setIsSaving(false);
+        router.push('/workouts');
+    }, 1500);
   };
 
   const handlePhotoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
       const reader = new FileReader();
-      reader.onloadend = () => {
+      reader.onloadend = async () => {
         const result = reader.result as string;
         setPhoto(result);
-        // Simulate AI caption generation
-        setAiCaption("عالیه! ادامه بده قهرمان!");
+        setIsCaptioning(true);
+        setAiCaption("");
+        try {
+            const captionResult = await aiCaptionPhotoUpload({ photoDataUri: result });
+            setAiCaption(captionResult.caption);
+        } catch (e) {
+            console.error(e);
+            toast({ variant: 'destructive', title: 'خطا در ساخت کپشن' });
+        } finally {
+            setIsCaptioning(false);
+        }
       };
       reader.readAsDataURL(file);
     }
   };
+  
+  const clearPhoto = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    setPhoto(null);
+    setAiCaption('');
+    if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+    }
+  }
 
   return (
     <div className="container mx-auto p-4 md:p-6 pb-24">
+      <div className="flex items-center justify-between mb-4">
+        <Button variant="ghost" size="icon" onClick={() => router.back()}>
+          <ArrowLeft className="h-5 w-5" />
+        </Button>
+        <h1 className="text-xl font-bold">ثبت تمرین جدید</h1>
+        <div className="w-9" />
+      </div>
+
       <Card className="glass-card">
         <CardHeader>
-          <CardTitle>ثبت تمرین جدید</CardTitle>
-          <CardDescription>جزئیات تمرین خود را وارد کنید.</CardDescription>
+          <CardTitle>جزئیات تمرین</CardTitle>
+          <CardDescription>تمرین خود را با دقت ثبت کنید.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="space-y-2">
@@ -96,7 +127,7 @@ export default function NewWorkoutPage() {
           <div>
             <Label>عکس تمرین (اختیاری)</Label>
             <div 
-              className="mt-2 flex justify-center items-center w-full h-48 border-2 border-dashed rounded-md cursor-pointer hover:border-primary transition-colors"
+              className="mt-2 flex justify-center items-center w-full h-48 border-2 border-dashed rounded-md cursor-pointer hover:border-primary transition-colors relative group"
               onClick={() => fileInputRef.current?.click()}
             >
               {photo ? (
@@ -105,12 +136,8 @@ export default function NewWorkoutPage() {
                     <Button
                         variant="destructive"
                         size="icon"
-                        className="absolute top-2 right-2 h-7 w-7"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            setPhoto(null);
-                            setAiCaption('');
-                        }}
+                        className="absolute top-2 right-2 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity"
+                        onClick={clearPhoto}
                     >
                         <X className="h-4 w-4" />
                     </Button>
@@ -131,14 +158,22 @@ export default function NewWorkoutPage() {
             />
           </div>
 
-          {aiCaption && (
+          {(isCaptioning || aiCaption) && (
             <div className="space-y-2">
-              <Label>کپشن پیشنهادی هوش مصنوعی</Label>
-              <Textarea value={aiCaption} readOnly dir="rtl" />
+              <Label className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-yellow-400"/> کپشن پیشنهادی هوش مصنوعی</Label>
+              {isCaptioning ? (
+                 <div className="flex items-center gap-2 text-muted-foreground">
+                    <Loader2 className="h-4 w-4 animate-spin"/>
+                    <span>در حال ساخت کپشن...</span>
+                 </div>
+              ) : (
+                <Textarea value={aiCaption} onChange={e => setAiCaption(e.target.value)} dir="rtl" />
+              )}
             </div>
           )}
 
-          <Button onClick={handleSave} className="w-full bg-accent hover:bg-accent/90">
+          <Button onClick={handleSave} className="w-full" disabled={isSaving}>
+            {isSaving && <Loader2 className="ml-2 h-4 w-4 animate-spin" />}
             ذخیره تمرین
           </Button>
         </CardContent>
