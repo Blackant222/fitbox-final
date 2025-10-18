@@ -8,35 +8,27 @@
  * - AICaptionPhotoUploadOutput - The return type for the aiCaptionPhotoUpload function.
  */
 
-import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import { z } from 'genkit';
+import { ai } from '@/ai/genkit';
+import { aiCaptionPhotoUploadPrompt } from '@/ai/prompts/ai-caption-photo-upload.prompt';
 
-const AICaptionPhotoUploadInputSchema = z.object({
+export const AICaptionPhotoUploadInputSchema = z.object({
   photoDataUri: z
     .string()
     .describe(
       "A photo to be captioned, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
 });
-export type AICaptionPhotoUploadInput = z.infer<typeof AICaptionPhotoUploadInputSchema>;
+export type AICaptionPhotoUploadInput = z.infer<
+  typeof AICaptionPhotoUploadInputSchema
+>;
 
-const AICaptionPhotoUploadOutputSchema = z.object({
+export const AICaptionPhotoUploadOutputSchema = z.object({
   caption: z.string().describe('The generated caption for the photo.'),
 });
-export type AICaptionPhotoUploadOutput = z.infer<typeof AICaptionPhotoUploadOutputSchema>;
-
-export async function aiCaptionPhotoUpload(input: AICaptionPhotoUploadInput): Promise<AICaptionPhotoUploadOutput> {
-  return aiCaptionPhotoUploadFlow(input);
-}
-
-const prompt = ai.definePrompt({
-  name: 'aiCaptionPhotoUploadPrompt',
-  input: {schema: AICaptionPhotoUploadInputSchema},
-  output: {schema: AICaptionPhotoUploadOutputSchema},
-  prompt: `You are an AI assistant that specializes in generating captions for fitness-related photos. Generate a short, motivational, and engaging caption for the following photo.
-
-Photo: {{media url=photoDataUri}}`,
-});
+export type AICaptionPhotoUploadOutput = z.infer<
+  typeof AICaptionPhotoUploadOutputSchema
+>;
 
 const aiCaptionPhotoUploadFlow = ai.defineFlow(
   {
@@ -44,8 +36,14 @@ const aiCaptionPhotoUploadFlow = ai.defineFlow(
     inputSchema: AICaptionPhotoUploadInputSchema,
     outputSchema: AICaptionPhotoUploadOutputSchema,
   },
-  async input => {
-    const {output} = await prompt(input);
+  async (input) => {
+    const { output } = await aiCaptionPhotoUploadPrompt(input);
     return output!;
   }
 );
+
+export async function aiCaptionPhotoUpload(
+  input: AICaptionPhotoUploadInput
+): Promise<AICaptionPhotoUploadOutput> {
+  return aiCaptionPhotoUploadFlow(input);
+}

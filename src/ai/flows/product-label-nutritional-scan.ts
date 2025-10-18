@@ -8,10 +8,11 @@
  * - ProductLabelNutritionalScanOutput - The return type for the productLabelNutritionalScan function.
  */
 
-import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import { ai } from '@/ai/genkit';
+import { z } from 'genkit';
+import { productLabelNutritionalScanPrompt } from '@/ai/prompts/product-label-nutritional-scan.prompt';
 
-const ProductLabelNutritionalScanInputSchema = z.object({
+export const ProductLabelNutritionalScanInputSchema = z.object({
   photoDataUri: z
     .string()
     .describe(
@@ -20,26 +21,11 @@ const ProductLabelNutritionalScanInputSchema = z.object({
 });
 export type ProductLabelNutritionalScanInput = z.infer<typeof ProductLabelNutritionalScanInputSchema>;
 
-const ProductLabelNutritionalScanOutputSchema = z.object({
+export const ProductLabelNutritionalScanOutputSchema = z.object({
   nutritionalInformation: z.string().describe('The extracted nutritional information from the product label.'),
   healthWarnings: z.string().describe('Any health warnings identified on the product label.'),
 });
 export type ProductLabelNutritionalScanOutput = z.infer<typeof ProductLabelNutritionalScanOutputSchema>;
-
-export async function productLabelNutritionalScan(input: ProductLabelNutritionalScanInput): Promise<ProductLabelNutritionalScanOutput> {
-  return productLabelNutritionalScanFlow(input);
-}
-
-const prompt = ai.definePrompt({
-  name: 'productLabelNutritionalScanPrompt',
-  input: {schema: ProductLabelNutritionalScanInputSchema},
-  output: {schema: ProductLabelNutritionalScanOutputSchema},
-  prompt: `You are an AI-powered tool that analyzes product labels to extract nutritional information and identify health warnings.
-
-  Analyze the following product label image and extract the nutritional information and any health warnings present. Provide the information in a clear and concise manner.
-
-  Product Label: {{media url=photoDataUri}}`,
-});
 
 const productLabelNutritionalScanFlow = ai.defineFlow(
   {
@@ -47,8 +33,14 @@ const productLabelNutritionalScanFlow = ai.defineFlow(
     inputSchema: ProductLabelNutritionalScanInputSchema,
     outputSchema: ProductLabelNutritionalScanOutputSchema,
   },
-  async input => {
-    const {output} = await prompt(input);
+  async (input) => {
+    const { output } = await productLabelNutritionalScanPrompt(input);
     return output!;
   }
 );
+
+export async function productLabelNutritionalScan(
+  input: ProductLabelNutritionalScanInput
+): Promise<ProductLabelNutritionalScanOutput> {
+  return productLabelNutritionalScanFlow(input);
+}

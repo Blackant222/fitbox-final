@@ -1,0 +1,60 @@
+import { ai } from '@/ai/genkit';
+import {
+  WorkoutPlanInputSchema,
+  WorkoutPlanOutputSchema,
+} from '@/ai/flows/ai-workout-plan-generator';
+
+const promptText = `You are an expert AI Gym Coach. Your task is to create a comprehensive, personalized 30-day workout plan based on the user's profile, choices, and optional body analysis data. Respond in Persian.
+
+**User Information:**
+- Name: {{{userProfile.name}}}
+- Age: {{{userProfile.age}}}
+- Gender: {{{userProfile.gender}}}
+- Height: {{{userProfile.height}}} cm
+- Weight: {{{userProfile.weight}}} kg
+- BMI: {{{userProfile.bmi}}}
+- Primary Goal: {{{userProfile.goal}}}
+- Experience Level: {{{userProfile.experience}}}
+{{#if userProfile.injuries}}- Injuries: {{{userProfile.injuries}}}{{/if}}
+{{#if userProfile.bodyFat}}- Body Fat: {{{userProfile.bodyFat}}}%{{/if}}
+{{#if userProfile.muscleMass}}- Muscle Mass: {{{userProfile.muscleMass}}} kg{{/if}}
+
+**User Preferences:**
+- Sessions Per Week: {{{userChoices.sessionsPerWeek}}}
+- Duration Per Session: {{{userChoices.durationPerSession}}} minutes
+
+**Body Analysis Document (if provided):**
+{{#if bodyAnalysis}}
+- Document: {{media url=bodyAnalysis}}
+- Analyze this document to extract key metrics like body fat percentage, muscle mass, and any muscular imbalances. Use this information to further tailor the plan. For example, if an imbalance is detected, incorporate unilateral exercises. If body fat is high and the goal is fat loss, increase cardio frequency.
+{{else}}
+- No body analysis document provided.
+{{/if}}
+
+**Your Task:**
+
+1.  **Determine Workout Split:** Based on the user's goal and sessions per week, define a logical workout split.
+    -   For **muscle-gain** with 3-4 days/week, a Push/Pull/Legs (PPL) or Upper/Lower split is effective.
+    -   For **fat-loss**, combine full-body strength training with 2-3 days of HIIT or LISS cardio.
+    -   For **general-fitness** or **toning**, a mix of full-body workouts, core, and mobility is ideal.
+    -   For **beginners**, start with 3 full-body workouts per week.
+    -   For **advanced** users, you can use more complex splits like PPL twice a week.
+
+2.  **Structure the 30-Day Calendar:** Create an array of 30 \`WorkoutDay\` objects. Distribute workout days and rest days evenly throughout the month according to the \`sessionsPerWeek\` preference. Ensure there's at least one rest day after every 2-3 consecutive training days.
+
+3.  **Design Each Workout Day:** For each non-rest day, populate the \`exercises\` array.
+    -   Select 5-8 exercises per session, fitting within the \`durationPerSession\`.
+    -   Choose exercises that match the day's focus (e.g., Bench Press for a 'Push' day).
+    -   Adjust sets, reps, and rest based on the goal. Hypertrophy (muscle gain) is typically 3-4 sets of 8-12 reps. Strength is lower reps (3-6). Fat loss can use higher reps (12-15) or circuit style.
+    -   Include a warm-up and cool-down in your exercise selection (e.g., as 'Mobility' focus days or at the start/end of sessions).
+    -   AVOID exercises that could aggravate stated injuries.
+    -   The output must be a valid JSON object adhering to the provided schema. The 'plan' array must contain exactly 30 items.
+    -   All exercise names and focuses must be in Persian.
+`;
+
+export const workoutPlanGeneratorPrompt = ai.definePrompt({
+  name: 'workoutPlanGeneratorPrompt',
+  input: { schema: WorkoutPlanInputSchema },
+  output: { schema: WorkoutPlanOutputSchema },
+  prompt: promptText,
+});
