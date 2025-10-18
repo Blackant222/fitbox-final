@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Sparkles, Lightbulb, ChefHat, Loader2, AlertTriangle, Plus, Trash } from 'lucide-react';
+import { Sparkles, Lightbulb, ChefHat, Loader2, AlertTriangle, Plus, Trash, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { generateRecipeIdeas } from '@/ai/flows/recipe-generation-from-ingredients';
 import type {
@@ -17,13 +17,13 @@ import Link from 'next/link';
 import { Switch } from '@/components/ui/switch';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { AnimatePresence, motion } from 'framer-motion';
 
 type WeeklyPlan = {
     [key: string]: RecipeIdea[];
 };
 
 const daysOfWeek = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه'];
-const dayAbbreviations = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
 
 export default function MealPlannerPage() {
   const { toast } = useToast();
@@ -34,6 +34,7 @@ export default function MealPlannerPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
   const [weeklyPlan, setWeeklyPlan] = useState<WeeklyPlan>({});
+  const [addingRecipe, setAddingRecipe] = useState<string | null>(null); // Holds name of recipe being added
 
   useEffect(() => {
     const storedPlan = localStorage.getItem('weeklyMealPlan');
@@ -98,15 +99,24 @@ export default function MealPlannerPage() {
     if (!newPlan[day]) {
       newPlan[day] = [];
     }
-    newPlan[day].push(recipe);
-    updateWeeklyPlan(newPlan);
-    toast({ title: `"${recipe.name}" به ${day} اضافه شد.` });
+    // Avoid adding duplicates
+    if (!newPlan[day].some(r => r.name === recipe.name)) {
+        newPlan[day].push(recipe);
+        updateWeeklyPlan(newPlan);
+        toast({ title: `"${recipe.name}" به ${day} اضافه شد.` });
+    } else {
+        toast({ variant: "destructive", title: "دستور پخت تکراری", description: `"${recipe.name}" از قبل در برنامه ${day} وجود دارد.` });
+    }
+    setAddingRecipe(null); // Close the day selector
   };
 
   const removeRecipeFromDay = (recipeName: string, day: string) => {
     const newPlan = { ...weeklyPlan };
     if (newPlan[day]) {
         newPlan[day] = newPlan[day].filter(r => r.name !== recipeName);
+        if(newPlan[day].length === 0) {
+            delete newPlan[day];
+        }
         updateWeeklyPlan(newPlan);
     }
   };
@@ -189,29 +199,42 @@ export default function MealPlannerPage() {
         <div className="space-y-4">
             <h2 className="text-xl font-bold flex items-center gap-2"><Lightbulb className="text-yellow-400" /> دستورپخت‌های پیشنهادی</h2>
             {recipeIdeas.map((idea, index) => (
-                <Card key={index} className="glass-card">
+                <Card key={index} className="glass-card overflow-hidden">
                     <CardHeader>
                         <CardTitle className="text-lg">{idea.name}</CardTitle>
                         <CardDescription>{idea.description}</CardDescription>
                     </CardHeader>
-                    <CardContent className="flex gap-2">
-                        <Popover>
-                            <PopoverTrigger asChild>
-                                <Button size="sm"><Plus className="ml-2 h-4 w-4" /> افزودن به برنامه</Button>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0" align="start">
-                                <div className="flex flex-col">
-                                {daysOfWeek.map(day => (
-                                    <Button key={day} variant="ghost" className="justify-start" onClick={() => addRecipeToDay(idea, day)}>
-                                        {day}
-                                    </Button>
-                                ))}
+                    <CardContent className="space-y-3">
+                        <AnimatePresence>
+                        {addingRecipe === idea.name && (
+                            <motion.div 
+                                initial={{ opacity: 0, height: 0 }}
+                                animate={{ opacity: 1, height: 'auto' }}
+                                exit={{ opacity: 0, height: 0 }}
+                                className="overflow-hidden"
+                            >
+                                <div className="p-2 bg-muted/50 rounded-lg">
+                                    <Label className="px-1 pb-2 block text-xs">افزودن به روز:</Label>
+                                    <div className="grid grid-cols-4 gap-2">
+                                        {daysOfWeek.map(day => (
+                                            <Button key={day} size="sm" variant="outline" onClick={() => addRecipeToDay(idea, day)}>
+                                                {day}
+                                            </Button>
+                                        ))}
+                                    </div>
                                 </div>
-                            </PopoverContent>
-                        </Popover>
-                        <Button variant="outline" size="sm" asChild>
-                            <Link href={`/nutrition/meal-planner/${encodeURIComponent(idea.name)}`}>مشاهده دستور پخت</Link>
-                        </Button>
+                            </motion.div>
+                        )}
+                        </AnimatePresence>
+                         <div className="flex gap-2">
+                            <Button size="sm" onClick={() => setAddingRecipe(addingRecipe === idea.name ? null : idea.name)}>
+                                {addingRecipe === idea.name ? <X className="ml-2 h-4 w-4"/> : <Plus className="ml-2 h-4 w-4" />}
+                                {addingRecipe === idea.name ? 'لغو' : 'افزودن به برنامه'}
+                            </Button>
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href={`/nutrition/meal-planner/${encodeURIComponent(idea.name)}`}>مشاهده دستور پخت</Link>
+                            </Button>
+                        </div>
                     </CardContent>
                 </Card>
             ))}
@@ -221,28 +244,34 @@ export default function MealPlannerPage() {
       <Card className="glass-card">
           <CardHeader>
               <CardTitle>برنامه‌ریز هفتگی</CardTitle>
-              <CardDescription>دستورپخت‌ها را به روزهای هفته اضافه کنید.</CardDescription>
+              <CardDescription>برنامه غذایی هفته خود را اینجا مشاهده و مدیریت کنید.</CardDescription>
           </CardHeader>
-          <CardContent>
-              <div className="grid grid-cols-7 gap-2 text-center">
-                  {daysOfWeek.map((day, i) => (
-                      <div key={day} className="p-2 rounded-lg bg-muted/50">
-                          <p className="font-semibold">{dayAbbreviations[i]}</p>
-                          <div className="mt-2 h-32 border-2 border-dashed rounded-md flex flex-col items-center p-1 text-muted-foreground text-xs space-y-1 overflow-y-auto">
-                              {(weeklyPlan[day] && weeklyPlan[day].length > 0) ? weeklyPlan[day].map(recipe => (
-                                <div key={recipe.name} className="group relative w-full text-center p-1 bg-background rounded-sm text-xs cursor-pointer">
-                                  <p className="truncate">{recipe.name}</p>
-                                  <Button variant="destructive" size="icon" className="absolute -top-1 -right-1 h-4 w-4 opacity-0 group-hover:opacity-100" onClick={() => removeRecipeFromDay(recipe.name, day)}>
-                                    <Trash className="h-2 w-2" />
-                                  </Button>
-                                </div>
-                              )) : (
-                                <span className="m-auto">جای خالی</span>
-                              )}
-                          </div>
-                      </div>
-                  ))}
-              </div>
+          <CardContent className="space-y-4">
+              {daysOfWeek.map((day) => (
+                  <Card key={day} className="bg-muted/30">
+                      <CardHeader className="p-4">
+                          <CardTitle className="text-base">{day}</CardTitle>
+                      </CardHeader>
+                      <CardContent className="p-4 pt-0">
+                          {weeklyPlan[day] && weeklyPlan[day].length > 0 ? (
+                              <div className="space-y-2">
+                                  {weeklyPlan[day].map(recipe => (
+                                      <div key={recipe.name} className="flex items-center justify-between p-2 bg-background/70 rounded-md">
+                                          <Link href={`/nutrition/meal-planner/${encodeURIComponent(recipe.name)}`} className="text-sm font-medium hover:underline">
+                                            {recipe.name}
+                                          </Link>
+                                          <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => removeRecipeFromDay(recipe.name, day)}>
+                                              <Trash className="h-4 w-4" />
+                                          </Button>
+                                      </div>
+                                  ))}
+                              </div>
+                          ) : (
+                              <p className="text-sm text-muted-foreground text-center py-2">هیچ وعده‌ای برای این روز برنامه‌ریزی نشده.</p>
+                          )}
+                      </CardContent>
+                  </Card>
+              ))}
                <Button variant="link" className="w-full mt-2" asChild>
                     <Link href="/nutrition/meal-planner/shopping-list">
                         مشاهده لیست خرید
@@ -253,3 +282,5 @@ export default function MealPlannerPage() {
     </div>
   );
 }
+
+    
