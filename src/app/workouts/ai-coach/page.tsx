@@ -10,7 +10,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { generateWorkoutPlan, WorkoutPlanInput, WorkoutPlanOutput } from '@/ai/flows/ai-workout-plan-generator';
+import { generateWorkoutPlan } from '@/ai/flows/ai-workout-plan-generator';
+import { type WorkoutPlanInput, type WorkoutPlanOutput } from '@/ai/prompts/ai-workout-plan-generator.prompt';
 import { UserOnboardingData } from '@/lib/types';
 
 export default function AiCoachPage() {

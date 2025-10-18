@@ -17,10 +17,6 @@ import {
   type WorkoutPlanOutput,
 } from '@/ai/prompts/ai-workout-plan-generator.prompt';
 
-// Re-export types
-export type { WorkoutPlanInput, WorkoutPlanOutput };
-export { WorkoutPlanInputSchema, WorkoutPlanOutputSchema };
-
 
 // The Genkit Flow
 const workoutPlanGeneratorFlow = ai.defineFlow(

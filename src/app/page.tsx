@@ -22,7 +22,7 @@ import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { UserOnboardingData } from '@/lib/types';
 import UpdateProfileModal from '@/components/dashboard/update-profile-modal';
-import { WorkoutPlanOutput } from '@/ai/flows/ai-workout-plan-generator';
+import { type WorkoutPlanOutput } from '@/ai/prompts/ai-workout-plan-generator.prompt';
 
 const userAvatar: ImagePlaceholder | undefined = PlaceHolderImages.find(
   (p) => p.id === 'user-avatar'
