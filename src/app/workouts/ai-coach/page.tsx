@@ -4,15 +4,21 @@
 import React, { useState, useRef, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Bot, Upload, Loader2, Sparkles, Download, Calendar, CheckCircle } from 'lucide-react';
+import { ArrowLeft, Bot, Upload, Loader2, Sparkles, Download, Calendar, CheckCircle, HeartPulse, BrainCircuit } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { generateWorkoutPlan } from '@/ai/flows/ai-workout-plan-generator';
-import { type WorkoutPlanInput, type WorkoutPlanOutput } from '@/ai/prompts/ai-workout-plan-generator.prompt';
+import { type WorkoutPlanInput, type WorkoutPlanOutput, type Exercise } from '@/ai/prompts/ai-workout-plan-generator.prompt';
 import { UserOnboardingData } from '@/lib/types';
+
+const getFocusIcon = (focus: string) => {
+    if (focus.toLowerCase().includes('قدرتی') || focus.toLowerCase().includes('muscle')) return <BrainCircuit className="h-4 w-4 text-purple-400" />;
+    if (focus.toLowerCase().includes('هوازی') || focus.toLowerCase().includes('cardio')) return <HeartPulse className="h-4 w-4 text-red-400" />;
+    return <Calendar className="h-4 w-4" />;
+}
 
 export default function AiCoachPage() {
   const router = useRouter();
@@ -22,6 +28,7 @@ export default function AiCoachPage() {
   const [bodyAnalysisFile, setBodyAnalysisFile] = useState<File | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [workoutPlan, setWorkoutPlan] = useState<WorkoutPlanOutput | null>(null);
+  const [generationProgress, setGenerationProgress] = useState(0);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -47,6 +54,10 @@ export default function AiCoachPage() {
       }
     }
   };
+  
+  const handleProgressUpdate = (progress: number) => {
+      setGenerationProgress(progress);
+  }
 
   const handleGeneratePlan = async () => {
     if (!userData) {
@@ -56,6 +67,7 @@ export default function AiCoachPage() {
 
     setIsGenerating(true);
     setWorkoutPlan(null);
+    setGenerationProgress(0);
 
     let bodyAnalysisDataUri: string | undefined;
     if (bodyAnalysisFile) {
@@ -85,7 +97,7 @@ export default function AiCoachPage() {
     };
     
     try {
-      const result = await generateWorkoutPlan(input);
+      const result = await generateWorkoutPlan(input, handleProgressUpdate);
       setWorkoutPlan(result);
       localStorage.setItem('workoutPlan', JSON.stringify(result));
       toast({ title: 'برنامه تمرینی شما آماده است!' });
@@ -177,7 +189,7 @@ export default function AiCoachPage() {
 
             <Button onClick={handleGeneratePlan} className="w-full" disabled={isGenerating}>
               {isGenerating ? <Loader2 className="ml-2 h-4 w-4 animate-spin" /> : <Bot className="ml-2 h-4 w-4" />}
-              ساختن برنامه تمرینی
+              {isGenerating ? `در حال ساخت... ${generationProgress}%` : 'ساختن برنامه تمرینی'}
             </Button>
           </CardContent>
         </Card>
@@ -195,18 +207,21 @@ export default function AiCoachPage() {
                     <Card key={day.day} className="bg-muted/50">
                         <CardHeader className="p-4">
                             <CardTitle className="text-lg flex justify-between items-center">
-                                <span>روز {day.day}: {day.focus}</span>
+                                <span className="flex items-center gap-2">
+                                  {getFocusIcon(day.focus)}
+                                  روز {day.day}: {day.focus}
+                                </span>
                                 {day.isRestDay ? <span className="text-sm font-normal text-primary">استراحت</span> : ""}
                             </CardTitle>
                         </CardHeader>
                         {!day.isRestDay && (
-                            <CardContent className="p-4 pt-0 space-y-2">
-                                {day.exercises.map((ex, i) => (
-                                    <div key={i} className="text-sm text-muted-foreground p-2 bg-background/50 rounded-md">
-                                        <p className="font-semibold text-foreground">{ex.name}</p>
-                                        <span>{ex.sets} ست × {ex.reps} تکرار</span>
-                                        <span className="mx-1">·</span>
-                                        <span>{ex.restSeconds} ثانیه استراحت</span>
+                            <CardContent className="p-4 pt-0 space-y-3">
+                                {day.exercises.map((ex: Exercise, i: number) => (
+                                    <div key={i} className="text-sm p-3 bg-background/50 rounded-lg border">
+                                        <p className="font-semibold text-foreground text-base">{ex.name}</p>
+                                        <p className="text-muted-foreground"><span className="font-medium text-foreground">{ex.sets}</span> ست × <span className="font-medium text-foreground">{ex.reps}</span> تکرار</p>
+                                        <p className="text-xs text-muted-foreground mt-1">عضله هدف: <span className="font-semibold">{ex.muscle}</span></p>
+                                        <p className="text-xs text-muted-foreground italic mt-2">نکته: {ex.hint}</p>
                                     </div>
                                 ))}
                             </CardContent>

@@ -38,30 +38,46 @@ export const WorkoutPlanInputSchema = z.object({
 });
 export type WorkoutPlanInput = z.infer<typeof WorkoutPlanInputSchema>;
 
+
+export const WeeklyWorkoutPlanInputSchema = WorkoutPlanInputSchema.extend({
+    week: z.number().describe("The current week number (1-4) for which to generate the plan."),
+    previousWeekPlan: z.string().optional().describe("A JSON string of the plan from the previous week, for context and progression."),
+});
+export type WeeklyWorkoutPlanInput = z.infer<typeof WeeklyWorkoutPlanInputSchema>;
+
+
 // Output Schemas
-const ExerciseSchema = z.object({
-  name: z.string().describe('The name of the exercise.'),
+export const ExerciseSchema = z.object({
+  name: z.string().describe('The name of the exercise in Persian, with English name in parentheses if applicable. E.g., "پرس سینه (Bench Press)".'),
   sets: z.number().describe('Number of sets.'),
   reps: z.string().describe('Number of repetitions (e.g., "8-12" or "45s").'),
-  restSeconds: z.number().describe('Rest time in seconds between sets.'),
+  muscle: z.string().describe("The primary muscle group targeted, in Persian."),
+  hint: z.string().describe("A short, actionable tip on how to perform the exercise correctly, in Persian."),
 });
+export type Exercise = z.infer<typeof ExerciseSchema>;
 
 const WorkoutDaySchema = z.object({
-  day: z.number().describe('The day number in the 30-day plan (1-30).'),
+  day: z.number().describe('The day number in the 7-day week (1-7).'),
   focus: z
     .string()
-    .describe('The main focus for the day (e.g., "Push", "Pull", "Legs", "Full Body", "Cardio", "Mobility").'),
+    .describe('The main focus for the day in Persian (e.g., "تمرین قدرتی - بالاتنه", "کاردیو هوازی", "کاردیو استقامتی", "روز استراحت").'),
   isRestDay: z.boolean().describe('Whether this is a rest day.'),
   exercises: z.array(ExerciseSchema).describe('List of exercises for the day. Empty if it\'s a rest day.'),
 });
 
-export const WorkoutPlanOutputSchema = z.object({
-  plan: z.array(WorkoutDaySchema).length(30).describe('A full 30-day workout plan.'),
+export const WeeklyWorkoutPlanOutputSchema = z.object({
+  plan: z.array(WorkoutDaySchema).length(7).describe('A full 7-day workout plan for the specified week.'),
 });
+export type WeeklyWorkoutPlanOutput = z.infer<typeof WeeklyWorkoutPlanOutputSchema>;
+
+// This is for the final, combined 30-day plan
+export const WorkoutPlanOutputSchema = z.object({
+    plan: z.array(WorkoutDaySchema).describe("A full 30-day workout plan.")
+})
 export type WorkoutPlanOutput = z.infer<typeof WorkoutPlanOutputSchema>;
 
 
-const promptText = `You are an expert AI Gym Coach. Your task is to create a comprehensive, personalized 30-day workout plan based on the user's profile, choices, and optional body analysis data. Respond in Persian.
+const promptText = `You are an expert AI Gym Coach. Your task is to create a personalized **7-day workout plan** for week {{{week}}} of a 4-week program. All output must be in Persian.
 
 **User Information:**
 - Name: {{{userProfile.name}}}
@@ -80,38 +96,39 @@ const promptText = `You are an expert AI Gym Coach. Your task is to create a com
 - Sessions Per Week: {{{userChoices.sessionsPerWeek}}}
 - Duration Per Session: {{{userChoices.durationPerSession}}} minutes
 
+**Context for This Week:**
+- **Current Week:** {{{week}}} of 4.
+{{#if previousWeekPlan}}- **Previous Week's Plan:** {{{previousWeekPlan}}}. Use this to ensure progressive overload. If the user did 80kg bench press last week, consider increasing it to 82.5kg or increasing reps this week.{{/if}}
+
 **Body Analysis Document (if provided):**
 {{#if bodyAnalysis}}
 - Document: {{media url=bodyAnalysis}}
-- Analyze this document to extract key metrics like body fat percentage, muscle mass, and any muscular imbalances. Use this information to further tailor the plan. For example, if an imbalance is detected, incorporate unilateral exercises. If body fat is high and the goal is fat loss, increase cardio frequency.
-{{else}}
-- No body analysis document provided.
+- Analyze this document to extract key metrics like body fat percentage, muscle mass, and any muscular imbalances. Use this information to further tailor the plan. For example, if an imbalance is detected, incorporate unilateral exercises.
 {{/if}}
 
 **Your Task:**
 
-1.  **Determine Workout Split:** Based on the user's goal and sessions per week, define a logical workout split.
-    -   For **muscle-gain** with 3-4 days/week, a Push/Pull/Legs (PPL) or Upper/Lower split is effective.
-    -   For **fat-loss**, combine full-body strength training with 2-3 days of HIIT or LISS cardio.
-    -   For **general-fitness** or **toning**, a mix of full-body workouts, core, and mobility is ideal.
-    -   For **beginners**, start with 3 full-body workouts per week.
-    -   For **advanced** users, you can use more complex splits like PPL twice a week.
+1.  **Define This Week's Split:** Based on the user's goal and \`sessionsPerWeek\`, create a logical 7-day split. The general ratio should be 3/5 Strength Training, 1/5 Cardio, and 1/5 Endovascular (Heart Health) Cardio.
+    -   **Strength Days:** Focus on muscle groups. Examples: Push/Pull/Legs, Upper/Lower, Full Body.
+    -   **Cardio Days:** Standard cardio like running or cycling.
+    -   **Endovascular Days:** Focus on HIIT or moderate-intensity, sustained cardio for heart health.
+    -   Distribute rest days appropriately. \`sessionsPerWeek\` determines the number of non-rest days.
+    -   Adjust this ratio based on the user's goal. For 'weight-loss', you might increase cardio. For 'muscle-gain', focus more on strength.
 
-2.  **Structure the 30-Day Calendar:** Create an array of 30 \`WorkoutDay\` objects. Distribute workout days and rest days evenly throughout the month according to the \`sessionsPerWeek\` preference. Ensure there's at least one rest day after every 2-3 consecutive training days.
-
-3.  **Design Each Workout Day:** For each non-rest day, populate the \`exercises\` array.
-    -   Select 5-8 exercises per session, fitting within the \`durationPerSession\`.
-    -   Choose exercises that match the day's focus (e.g., Bench Press for a 'Push' day).
-    -   Adjust sets, reps, and rest based on the goal. Hypertrophy (muscle gain) is typically 3-4 sets of 8-12 reps. Strength is lower reps (3-6). Fat loss can use higher reps (12-15) or circuit style.
-    -   Include a warm-up and cool-down in your exercise selection (e.g., as 'Mobility' focus days or at the start/end of sessions).
+2.  **Design Each of the 7 Days:**
+    -   For each of the 7 days in the week, populate the \`exercises\` array. If it's a rest day, the array should be empty.
+    -   For each exercise, provide:
+        -   **name:** In Persian, with English in parentheses. E.g., "اسکات با هالتر (Barbell Squat)".
+        -   **sets & reps:** Appropriate for the goal (e.g., 8-12 for muscle growth, 12-15 for endurance).
+        -   **muscle:** The primary muscle group targeted, in Persian.
+        -   **hint:** A short, useful tip for correct form or execution, in Persian.
     -   AVOID exercises that could aggravate stated injuries.
-    -   The output must be a valid JSON object adhering to the provided schema. The 'plan' array must contain exactly 30 items.
-    -   All exercise names and focuses must be in Persian.
+    -   The output must be a valid JSON object adhering to the provided schema. The 'plan' array must contain exactly 7 items.
 `;
 
 export const workoutPlanGeneratorPrompt = ai.definePrompt({
   name: 'workoutPlanGeneratorPrompt',
-  input: { schema: WorkoutPlanInputSchema },
-  output: { schema: WorkoutPlanOutputSchema },
+  input: { schema: WeeklyWorkoutPlanInputSchema },
+  output: { schema: WeeklyWorkoutPlanOutputSchema },
   prompt: promptText,
 });

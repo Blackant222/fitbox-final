@@ -1,29 +1,30 @@
+
 'use server';
 
 /**
  * @fileOverview AI Gym Coach for generating personalized 30-day workout plans.
+ * This file orchestrates the generation of the plan in weekly chunks.
  *
  * - generateWorkoutPlan - A function that handles the workout plan generation process.
- * - WorkoutPlanInput - The input type for the generateWorkoutPlan function.
- * - WorkoutPlanOutput - The return type for the generateWorkoutPlan function.
  */
 
 import { ai } from '@/ai/genkit';
 import {
   workoutPlanGeneratorPrompt,
-  WorkoutPlanInputSchema,
-  WorkoutPlanOutputSchema,
-  type WorkoutPlanInput,
-  type WorkoutPlanOutput,
+  WeeklyWorkoutPlanInputSchema,
+  WeeklyWorkoutPlanOutputSchema,
+  WorkoutPlanInput,
+  WorkoutPlanOutput,
 } from '@/ai/prompts/ai-workout-plan-generator.prompt';
 
+const NUM_WEEKS = 4;
 
-// The Genkit Flow
-const workoutPlanGeneratorFlow = ai.defineFlow(
+// This flow generates one week of the plan. It will be called multiple times.
+const weeklyWorkoutPlanGeneratorFlow = ai.defineFlow(
   {
-    name: 'workoutPlanGeneratorFlow',
-    inputSchema: WorkoutPlanInputSchema,
-    outputSchema: WorkoutPlanOutputSchema,
+    name: 'weeklyWorkoutPlanGeneratorFlow',
+    inputSchema: WeeklyWorkoutPlanInputSchema,
+    outputSchema: WeeklyWorkoutPlanOutputSchema,
   },
   async (input) => {
     const { output } = await workoutPlanGeneratorPrompt(input);
@@ -31,7 +32,43 @@ const workoutPlanGeneratorFlow = ai.defineFlow(
   }
 );
 
-// The exported function that calls the flow
-export async function generateWorkoutPlan(input: WorkoutPlanInput): Promise<WorkoutPlanOutput> {
-  return workoutPlanGeneratorFlow(input);
+// The main exported function that constructs the full 30-day plan.
+export async function generateWorkoutPlan(
+  input: WorkoutPlanInput,
+  onProgress?: (progress: number) => void
+): Promise<WorkoutPlanOutput> {
+  const fullPlan: WorkoutPlanOutput = { plan: [] };
+  let previousWeekPlan: WeeklyWorkoutPlanOutputSchema | undefined = undefined;
+
+  for (let week = 1; week <= NUM_WEEKS; week++) {
+    const weeklyInput = {
+      ...input,
+      week,
+      previousWeekPlan: previousWeekPlan ? JSON.stringify(previousWeekPlan) : undefined,
+    };
+    
+    const weeklyPlan = await weeklyWorkoutPlanGeneratorFlow(weeklyInput);
+
+    // Adjust day numbers for the full plan
+    const adjustedDays = weeklyPlan.plan.map(day => ({
+        ...day,
+        day: day.day + (week - 1) * 7
+    }));
+    
+    fullPlan.plan.push(...adjustedDays);
+    previousWeekPlan = weeklyPlan; // Pass the result of this week to the next iteration.
+
+    if(onProgress) {
+        onProgress(Math.round((week / NUM_WEEKS) * 100));
+    }
+  }
+
+  // Ensure plan is exactly 30 days
+  fullPlan.plan = fullPlan.plan.slice(0, 30);
+  // Re-number days to be sequential from 1 to 30
+  fullPlan.plan.forEach((day, index) => {
+    day.day = index + 1;
+  });
+
+  return fullPlan;
 }
