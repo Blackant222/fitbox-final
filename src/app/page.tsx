@@ -22,7 +22,7 @@ import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { UserOnboardingData } from '@/lib/types';
 import UpdateProfileModal from '@/components/dashboard/update-profile-modal';
-import { type WorkoutPlanOutput } from '@/ai/prompts/ai-workout-plan-generator.prompt';
+import { type WeeklyWorkoutPlanOutputSchema } from '@/ai/prompts/ai-workout-plan-generator.prompt';
 
 const userAvatar: ImagePlaceholder | undefined = PlaceHolderImages.find(
   (p) => p.id === 'user-avatar'
@@ -67,7 +67,7 @@ const myTeams = [
 export default function DashboardPage() {
     const { toast } = useToast();
     const [userData, setUserData] = React.useState<UserOnboardingData | null>(null);
-    const [workoutPlan, setWorkoutPlan] = React.useState<WorkoutPlanOutput | null>(null);
+    const [workoutPlan, setWorkoutPlan] = React.useState<WeeklyWorkoutPlanOutputSchema | null>(null);
     const [isUpdateModalOpen, setUpdateModalOpen] = React.useState(false);
 
     React.useEffect(() => {
@@ -166,11 +166,11 @@ export default function DashboardPage() {
                           <Bot className="text-primary" />
                           برنامه تمرینی امروز
                         </CardTitle>
-                        <CardDescription>روز {new Date().getDate() % 30 + 1} از ۳۰</CardDescription>
+                        <CardDescription>روز {new Date().getDay() + 1} از ۷</CardDescription>
                       </CardHeader>
                       <CardContent>
-                        <p className="font-semibold text-lg">{workoutPlan.plan[0].focus}</p>
-                        <p className="text-sm text-muted-foreground mb-4">{workoutPlan.plan[0].exercises.length} حرکت</p>
+                        <p className="font-semibold text-lg">{workoutPlan.plan[new Date().getDay()].focus}</p>
+                        <p className="text-sm text-muted-foreground mb-4">{workoutPlan.plan[new Date().getDay()].exercises.length} حرکت</p>
                         <Button className="w-full">
                            مشاهده برنامه کامل
                            <ArrowRight className="mr-2 h-4 w-4" />
@@ -186,7 +186,7 @@ export default function DashboardPage() {
                         </CardTitle>
                       </CardHeader>
                       <CardContent>
-                        <p className="text-sm text-muted-foreground mb-4">برنامه تمرینی ۳۰ روزه شخصی خود را بر اساس اهداف و سطح آمادگی‌تان دریافت کنید.</p>
+                        <p className="text-sm text-muted-foreground mb-4">برنامه تمرینی ۷ روزه شخصی خود را بر اساس اهداف و سطح آمادگی‌تان دریافت کنید.</p>
                         <Button className="w-full">ساختن برنامه من</Button>
                       </CardContent>
                     </>

@@ -10,8 +10,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { generateWorkoutPlan } from '@/ai/flows/ai-workout-plan-generator';
-import { type WorkoutPlanInput, type WorkoutPlanOutput, type Exercise } from '@/ai/prompts/ai-workout-plan-generator.prompt';
+import { generateWeeklyWorkoutPlan } from '@/ai/flows/ai-workout-plan-generator';
+import { type WorkoutPlanInput, type WeeklyWorkoutPlanOutputSchema, type Exercise } from '@/ai/prompts/ai-workout-plan-generator.prompt';
 import { UserOnboardingData } from '@/lib/types';
 
 const getFocusIcon = (focus: string) => {
@@ -27,7 +27,7 @@ export default function AiCoachPage() {
   const [durationPerSession, setDurationPerSession] = useState("60");
   const [bodyAnalysisFile, setBodyAnalysisFile] = useState<File | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
-  const [workoutPlan, setWorkoutPlan] = useState<WorkoutPlanOutput | null>(null);
+  const [workoutPlan, setWorkoutPlan] = useState<WeeklyWorkoutPlanOutputSchema | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -91,8 +91,9 @@ export default function AiCoachPage() {
     };
     
     try {
-      const result = await generateWorkoutPlan(input);
+      const result = await generateWeeklyWorkoutPlan(input);
       setWorkoutPlan(result);
+      // Store a weekly plan, not a 30 day plan.
       localStorage.setItem('workoutPlan', JSON.stringify(result));
       toast({ title: 'برنامه تمرینی شما آماده است!' });
     } catch (e) {
@@ -117,7 +118,7 @@ export default function AiCoachPage() {
         <Card className="glass-card">
           <CardHeader>
             <CardTitle>ساخت برنامه تمرینی شخصی</CardTitle>
-            <CardDescription>اطلاعات زیر را تکمیل کنید تا یک برنامه ۳۰ روزه برای شما بسازیم.</CardDescription>
+            <CardDescription>اطلاعات زیر را تکمیل کنید تا یک برنامه ۷ روزه برای شما بسازیم.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="grid grid-cols-2 gap-4">
@@ -177,7 +178,7 @@ export default function AiCoachPage() {
                 <Sparkles className="h-4 w-4" />
                 <AlertTitle>چطور کار می‌کند؟</AlertTitle>
                 <AlertDescription>
-                هوش مصنوعی اطلاعات شما، اهداف، و فایل آنالیز بدن (در صورت وجود) را ترکیب کرده و یک برنامه ۳۰ روزه کاملاً شخصی برایتان ایجاد می‌کند.
+                هوش مصنوعی اطلاعات شما، اهداف، و فایل آنالیز بدن (در صورت وجود) را ترکیب کرده و یک برنامه ۷ روزه کاملاً شخصی برایتان ایجاد می‌کند.
                 </AlertDescription>
             </Alert>
 
@@ -191,7 +192,7 @@ export default function AiCoachPage() {
         <Card className="glass-card">
             <CardHeader>
                 <CardTitle className="flex justify-between items-center">
-                    <span>برنامه ۳۰ روزه شما</span>
+                    <span>برنامه ۷ روزه شما</span>
                     <Button variant="ghost" size="icon"><Download className="h-5 w-5" /></Button>
                 </CardTitle>
                 <CardDescription>برنامه شما بر اساس اهداف و مشخصاتتان ساخته شده است.</CardDescription>
