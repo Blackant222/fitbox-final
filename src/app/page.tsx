@@ -56,11 +56,11 @@ const aiTips = [
   'نوشیدن آب کافی در طول روز به بهبود عملکرد ورزشی شما کمک می‌کند.',
 ];
 
-const teamData = {
-    name: 'تیم قهرمانان',
-    progress: 80,
-    rank: 1,
-}
+const myTeams = [
+    { id: '1', name: 'تیم قهرمانان', userScore: 1250, rank: 1, avatar: "https://picsum.photos/seed/team1/100/100" },
+    { id: '2', name: "جنگجویان آخر هفته", userScore: 850, rank: 3, avatar: "https://picsum.photos/seed/team2/100/100" },
+];
+
 
 export default function DashboardPage() {
   return (
@@ -103,19 +103,43 @@ export default function DashboardPage() {
         >
             <Progress value={(5/30)*100} className="mt-2 h-2" />
         </StatCard>
-        <Link href="/teams/1" className="col-span-1">
-            <StatCard
-              title="تیم من"
-              value={teamData.name}
-              icon={Users}
-              footer={`رتبه ${teamData.rank} | ${teamData.progress}% کامل`}
-              color="text-blue-400"
-              className="h-full"
-            >
-                <Progress value={teamData.progress} className="mt-2 h-2" />
-            </StatCard>
-        </Link>
-        <Card className="glass-card col-span-1 flex flex-col items-center justify-center text-center p-4">
+
+        <div className="col-span-2">
+            <Card className="glass-card">
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                  <span>تیم‌های من</span>
+                  <Link href="/teams" className="text-sm font-normal text-primary hover:underline">
+                    مشاهده همه
+                  </Link>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {myTeams.map(team => (
+                  <Link href={`/teams/${team.id}`} key={team.id}>
+                    <div className="flex items-center justify-between p-2 -m-2 rounded-lg hover:bg-muted/50 transition-colors">
+                      <div className="flex items-center gap-3">
+                        <Avatar className="h-10 w-10">
+                          <AvatarImage src={team.avatar} />
+                          <AvatarFallback>{team.name.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <p className="font-semibold">{team.name}</p>
+                          <p className="text-sm text-muted-foreground">امتیاز شما: <span className="text-primary font-bold">{team.userScore}</span></p>
+                        </div>
+                      </div>
+                      <div className="text-center">
+                          <p className="text-xs text-muted-foreground">رتبه</p>
+                          <p className="font-bold text-lg">{team.rank}</p>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </CardContent>
+            </Card>
+        </div>
+        
+        <Card className="glass-card col-span-2 flex flex-col items-center justify-center text-center p-4">
             <div className="flex items-center gap-2">
                 <Lightbulb className="text-yellow-400" />
                 <h3 className="font-semibold">نکته هوش مصنوعی</h3>

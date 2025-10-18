@@ -63,14 +63,13 @@ export default function BottomNav() {
         <Sheet open={isSheetOpen} onOpenChange={setSheetOpen}>
           <SheetTrigger asChild>
             <Button
-              size="icon"
-              className="absolute left-1/2 -translate-x-1/2 -top-8 flex h-16 w-16 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-2xl transition-transform duration-300 hover:bg-accent/90 active:scale-95"
+              className="absolute left-1/2 -translate-x-1/2 -top-6 flex h-14 w-28 items-center justify-center rounded-full glass-card shadow-2xl transition-transform duration-300 hover:scale-105 active:scale-95 border-primary/50"
             >
-              <Plus className="h-8 w-8" />
+              <Plus className="h-8 w-8 text-primary" />
               <span className="sr-only">افزودن</span>
             </Button>
           </SheetTrigger>
-          <SheetContent side="bottom" className="rounded-t-2xl">
+          <SheetContent side="bottom" className="rounded-t-2xl glass-card border-none">
             <SheetHeader>
               <SheetTitle>چه چیزی اضافه می‌کنید؟</SheetTitle>
               <SheetDescription>
@@ -78,13 +77,13 @@ export default function BottomNav() {
               </SheetDescription>
             </SheetHeader>
             <div className="grid grid-cols-2 gap-4 py-4">
-              <Button variant="outline" className="h-24 flex-col gap-2" asChild>
+              <Button variant="outline" className="h-24 flex-col gap-2 glass-card hover:bg-primary/20" asChild>
                 <Link href="/workouts/new" onClick={() => setSheetOpen(false)}>
                     <Dumbbell className="h-8 w-8" />
                     <span>افزودن تمرین</span>
                 </Link>
               </Button>
-              <Button variant="outline" className="h-24 flex-col gap-2" asChild>
+              <Button variant="outline" className="h-24 flex-col gap-2 glass-card hover:bg-primary/20" asChild>
                  <Link href="/nutrition/calorie-tracker/add" onClick={() => setSheetOpen(false)}>
                     <Pizza className="h-8 w-8" />
                     <span>افزودن وعده غذایی</span>

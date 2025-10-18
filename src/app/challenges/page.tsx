@@ -92,17 +92,17 @@ export default function ChallengesPage() {
 
       <Link href="/teams">
         <Card className="glass-card hover:bg-muted/30 transition-colors cursor-pointer">
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex flex-row items-center justify-between p-4">
                 <div className="space-y-1">
-                    <CardTitle>چالش‌های تیمی</CardTitle>
-                    <CardDescription>با دوستان خود رقابت کنید.</CardDescription>
+                    <CardTitle className="text-lg">چالش‌های تیمی</CardTitle>
+                    <CardDescription>با دوستان خود رقابت کنید و به اهداف مشترک برسید.</CardDescription>
                 </div>
                 <Users className="h-8 w-8 text-blue-400" />
             </CardHeader>
         </Card>
       </Link>
       
-      <div className="flex justify-between items-center mb-4">
+      <div className="flex justify-between items-center">
         <h2 className="text-xl font-bold">کاوش در چالش‌ها</h2>
         <DropdownMenu dir="rtl">
           <DropdownMenuTrigger asChild>
