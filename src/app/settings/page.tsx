@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -39,6 +39,11 @@ export default function SettingsPage() {
   const { toast } = useToast();
   const [selectedGoals, setSelectedGoals] = useState(['weight-loss']);
   const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   const handleSave = () => {
       setIsEditingProfile(false);
@@ -146,16 +151,18 @@ export default function SettingsPage() {
           <CardDescription>ظاهر برنامه را شخصی‌سازی کنید.</CardDescription>
         </CardHeader>
         <CardContent>
-          <Select value={theme} onValueChange={setTheme} dir="rtl">
-            <SelectTrigger>
-              <SelectValue placeholder="انتخاب پوسته" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="light">روشن</SelectItem>
-              <SelectItem value="dark">تاریک</SelectItem>
-              <SelectItem value="system">سیستم</SelectItem>
-            </SelectContent>
-          </Select>
+          {isMounted && (
+            <Select value={theme} onValueChange={setTheme} dir="rtl">
+              <SelectTrigger>
+                <SelectValue placeholder="انتخاب پوسته" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="light">روشن</SelectItem>
+                <SelectItem value="dark">تاریک</SelectItem>
+                <SelectItem value="system">سیستم</SelectItem>
+              </SelectContent>
+            </Select>
+          )}
         </CardContent>
       </Card>
       
