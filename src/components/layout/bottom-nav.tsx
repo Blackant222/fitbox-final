@@ -31,41 +31,73 @@ export default function BottomNav() {
 
   return (
     <div className="sticky bottom-4 z-40 w-[calc(100%-2rem)] self-center">
-      <nav className="relative h-20 w-full rounded-2xl border bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60 shadow-2xl">
-        <div className="relative flex justify-around items-center h-full max-w-lg mx-auto">
-          {navItems.slice(0, 2).map((item) => {
-            const isActive = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  'flex flex-col items-center justify-center w-full h-full text-sm font-medium transition-colors',
-                  isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                <div className="relative flex flex-col items-center" style={{ fontFamily: 'Vazirmatn, sans-serif' }}>
-                  <item.icon className="h-6 w-6" />
-                  <span className={cn(
-                    "text-xs mt-1",
-                    isActive ? "text-accent" : "text-muted-foreground"
-                  )}>{item.label}</span>
-                  {isActive && (
-                    <motion.div
-                      layoutId="active-nav-indicator"
-                      className="absolute -bottom-2.5 w-5 h-1 bg-primary rounded-full"
-                    />
+      <div className="relative">
+        <nav className="relative h-20 w-full rounded-2xl border bg-card/60 dark:bg-card/40 backdrop-blur-lg shadow-2xl">
+          <div className="relative flex justify-around items-center h-full max-w-lg mx-auto">
+            {navItems.slice(0, 2).map((item) => {
+              const isActive = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    'flex flex-col items-center justify-center w-full h-full text-sm font-medium transition-colors',
+                    isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
                   )}
-                </div>
-              </Link>
-            );
-          })}
+                >
+                  <div className="relative flex flex-col items-center" style={{ fontFamily: 'Vazirmatn, sans-serif' }}>
+                    <item.icon className="h-6 w-6" />
+                    <span className={cn(
+                      "text-xs mt-1",
+                      isActive ? "text-accent" : "text-muted-foreground"
+                    )}>{item.label}</span>
+                    {isActive && (
+                      <motion.div
+                        layoutId="active-nav-indicator"
+                        className="absolute -bottom-2.5 w-5 h-1 bg-primary rounded-full"
+                      />
+                    )}
+                  </div>
+                </Link>
+              );
+            })}
 
-          <Sheet open={isSheetOpen} onOpenChange={setSheetOpen}>
+            <div className="w-16" />
+
+            {navItems.slice(2).map((item) => {
+              const isActive = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    'flex flex-col items-center justify-center w-full h-full text-sm font-medium transition-colors',
+                    isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  <div className="relative flex flex-col items-center" style={{ fontFamily: 'Vazirmatn, sans-serif' }}>
+                    <item.icon className="h-6 w-6" />
+                    <span className={cn(
+                      "text-xs mt-1",
+                      isActive ? "text-accent" : "text-muted-foreground"
+                    )}>{item.label}</span>
+                    {isActive && (
+                      <motion.div
+                        layoutId="active-nav-indicator"
+                        className="absolute -bottom-2.5 w-5 h-1 bg-primary rounded-full"
+                      />
+                    )}
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+        <Sheet open={isSheetOpen} onOpenChange={setSheetOpen}>
             <SheetTrigger asChild>
                 <Button
                     size="icon"
-                    className="absolute left-1/2 -translate-x-1/2 -top-8 flex h-16 w-16 items-center justify-center rounded-full bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60 shadow-2xl transition-transform duration-300 hover:scale-105 active:scale-95 border"
+                    className="absolute left-1/2 -translate-x-1/2 -top-8 flex h-16 w-16 items-center justify-center rounded-full bg-background/50 backdrop-blur-lg shadow-2xl transition-transform duration-300 hover:scale-105 active:scale-95 border border-white/20"
                 >
                     <Plus className="h-8 w-8 text-primary" />
                     <span className="sr-only">افزودن</span>
@@ -94,36 +126,7 @@ export default function BottomNav() {
               </div>
             </SheetContent>
           </Sheet>
-
-          {navItems.slice(2).map((item) => {
-            const isActive = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  'flex flex-col items-center justify-center w-full h-full text-sm font-medium transition-colors',
-                  isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                <div className="relative flex flex-col items-center" style={{ fontFamily: 'Vazirmatn, sans-serif' }}>
-                  <item.icon className="h-6 w-6" />
-                  <span className={cn(
-                    "text-xs mt-1",
-                    isActive ? "text-accent" : "text-muted-foreground"
-                  )}>{item.label}</span>
-                  {isActive && (
-                    <motion.div
-                      layoutId="active-nav-indicator"
-                      className="absolute -bottom-2.5 w-5 h-1 bg-primary rounded-full"
-                    />
-                  )}
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
+      </div>
     </div>
   );
 }
