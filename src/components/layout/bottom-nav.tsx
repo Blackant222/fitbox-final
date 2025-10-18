@@ -1,12 +1,22 @@
 
 "use client";
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Dumbbell, Apple, Trophy } from 'lucide-react';
+import { Home, Dumbbell, Apple, Trophy, Plus, Pizza } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
+import { Button } from '@/components/ui/button';
+
 
 const navItems = [
   { href: '/', label: 'خانه', icon: Home },
@@ -17,11 +27,74 @@ const navItems = [
 
 export default function BottomNav() {
   const pathname = usePathname();
+  const [isSheetOpen, setSheetOpen] = useState(false);
 
   return (
     <nav className="sticky bottom-0 z-40 h-20 w-full border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="flex justify-around items-center h-full max-w-lg mx-auto">
-        {navItems.map((item) => {
+      <div className="relative flex justify-around items-center h-full max-w-lg mx-auto">
+        {navItems.slice(0, 2).map((item) => {
+          const isActive = pathname === item.href;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                'flex flex-col items-center justify-center w-full h-full text-sm font-medium transition-colors',
+                isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              <div className="relative flex flex-col items-center" style={{ fontFamily: 'Vazirmatn, sans-serif' }}>
+                <item.icon className="h-6 w-6" />
+                <span className={cn(
+                  "text-xs mt-1",
+                  isActive ? "text-accent" : "text-muted-foreground"
+                )}>{item.label}</span>
+                {isActive && (
+                  <motion.div
+                    layoutId="active-nav-indicator"
+                    className="absolute -bottom-2.5 w-5 h-1 bg-primary rounded-full"
+                  />
+                )}
+              </div>
+            </Link>
+          );
+        })}
+
+        <Sheet open={isSheetOpen} onOpenChange={setSheetOpen}>
+          <SheetTrigger asChild>
+            <Button
+              size="icon"
+              className="relative -top-5 rounded-full h-16 w-16 bg-accent text-accent-foreground shadow-2xl hover:bg-accent/90 transition-transform duration-300 active:scale-95"
+            >
+              <Plus className="h-8 w-8" />
+              <span className="sr-only">افزودن</span>
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="bottom" className="rounded-t-2xl">
+            <SheetHeader>
+              <SheetTitle>چه چیزی اضافه می‌کنید؟</SheetTitle>
+              <SheetDescription>
+                یک تمرین یا یک وعده غذایی را برای پیگیری پیشرفت خود ثبت کنید.
+              </SheetDescription>
+            </SheetHeader>
+            <div className="grid grid-cols-2 gap-4 py-4">
+              <Button variant="outline" className="h-24 flex-col gap-2" asChild>
+                <Link href="/workouts/new" onClick={() => setSheetOpen(false)}>
+                    <Dumbbell className="h-8 w-8" />
+                    <span>افزودن تمرین</span>
+                </Link>
+              </Button>
+              <Button variant="outline" className="h-24 flex-col gap-2" asChild>
+                 <Link href="/nutrition/calorie-tracker/add" onClick={() => setSheetOpen(false)}>
+                    <Pizza className="h-8 w-8" />
+                    <span>افزودن وعده غذایی</span>
+                </Link>
+              </Button>
+            </div>
+          </SheetContent>
+        </Sheet>
+
+        {navItems.slice(2).map((item) => {
           const isActive = pathname === item.href;
           return (
             <Link

@@ -66,47 +66,6 @@ export default function NutritionPage() {
           </Card>
         </TabsContent>
       </Tabs>
-
-        <Sheet>
-            <SheetTrigger asChild>
-                <Button
-                size="icon"
-                className="fixed bottom-24 right-6 z-50 rounded-full h-16 w-16 bg-accent text-accent-foreground shadow-2xl hover:bg-accent/90 transition-transform duration-300 active:scale-95"
-                >
-                    <Plus className="h-8 w-8" />
-                    <span className="sr-only">افزودن</span>
-                </Button>
-            </SheetTrigger>
-          <SheetContent side="bottom" className="rounded-t-2xl">
-            <SheetHeader>
-              <SheetTitle>چه چیزی اضافه می‌کنید؟</SheetTitle>
-              <SheetDescription>
-                یک وعده غذایی یا دستور پخت را برای پیگیری پیشرفت خود ثبت کنید.
-              </SheetDescription>
-            </SheetHeader>
-            <div className="grid grid-cols-2 gap-4 py-4">
-               <Button variant="outline" className="h-24 flex-col gap-2" asChild>
-                <Link href="/nutrition/calorie-tracker/add">
-                    <Camera className="h-8 w-8" />
-                    <span>افزودن وعده غذایی</span>
-                </Link>
-              </Button>
-              <Button variant="outline" className="h-24 flex-col gap-2" asChild>
-                 <Link href="/nutrition/meal-planner">
-                    <UtensilsCrossed className="h-8 w-8" />
-                    <span>برنامه‌ریزی دستور پخت</span>
-                </Link>
-              </Button>
-                 <Button variant="outline" className="h-24 flex-col gap-2 col-span-2" asChild>
-                 <Link href="/nutrition/scanner/new">
-                    <ScanLine className="h-8 w-8" />
-                    <span>اسکن برچسب محصول</span>
-                </Link>
-              </Button>
-            </div>
-          </SheetContent>
-        </Sheet>
-
     </div>
   );
 }
