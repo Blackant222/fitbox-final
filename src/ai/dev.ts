@@ -1,1 +1,8 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/ai-caption-photo-upload.ts';
+import '@/ai/flows/product-label-nutritional-scan.ts';
+import '@/ai/flows/personalized-fitness-challenges.ts';
+import '@/ai/flows/calorie-estimation-from-photo.ts';
+import '@/ai/flows/recipe-generation-from-ingredients.ts';
