@@ -151,7 +151,7 @@ export default function SettingsPage() {
           <CardDescription>ظاهر برنامه را شخصی‌سازی کنید.</CardDescription>
         </CardHeader>
         <CardContent>
-          {isMounted && (
+          {isMounted ? (
             <Select value={theme} onValueChange={setTheme} dir="rtl">
               <SelectTrigger>
                 <SelectValue placeholder="انتخاب پوسته" />
@@ -162,7 +162,7 @@ export default function SettingsPage() {
                 <SelectItem value="system">سیستم</SelectItem>
               </SelectContent>
             </Select>
-          )}
+          ) : null}
         </CardContent>
       </Card>
       
@@ -220,10 +220,6 @@ export default function SettingsPage() {
         <Button onClick={handleSave} className="w-full">
             <Save className="ml-2 h-4 w-4" />
             ذخیره تغییرات
-        </Button>
-        <Button variant="destructive" className="w-full">
-          <LogOut className="ml-2 h-4 w-4" />
-          خروج از حساب کاربری
         </Button>
       </div>
     </div>
