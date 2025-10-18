@@ -1,21 +1,19 @@
 
 "use client"
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Award, Filter, Flame, Plus, Users, Zap, Bot, Star, UserPlus, Loader2 } from 'lucide-react';
+import { Award, Filter, Flame, Plus, Users, Zap, Star, UserPlus, Loader2, RefreshCw } from 'lucide-react';
 import Link from 'next/link';
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useUser } from '@/firebase';
+import { useUser, useFirestore } from '@/firebase';
 import { useCollection } from '@/firebase/firestore';
-import { collection, query, where } from 'firebase/firestore';
-import { useFirestore } from '@/firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { type PersonalizedFitnessChallengesOutput, personalizedFitnessChallenges } from '@/ai/flows/personalized-fitness-challenges';
 import { useToast } from '@/hooks/use-toast';
 
-// This is now a type, not mock data
 type Challenge = {
     id: string;
     progress?: number;
@@ -28,9 +26,9 @@ export default function ChallengesPage() {
   const firestore = useFirestore();
   const { toast } = useToast();
 
-  const [featuredChallenges, setFeaturedChallenges] = useState<Challenge[]>([]);
+  const [suggestedChallenges, setSuggestedChallenges] = useState<Challenge[]>([]);
   const [teamChallenges, setTeamChallenges] = useState<Challenge[]>([]);
-  const [loadingFeatured, setLoadingFeatured] = useState(true);
+  const [loadingSuggestions, setLoadingSuggestions] = useState(true);
   const [loadingTeams, setLoadingTeams] = useState(true);
 
   // Real data from Firestore for user's challenges
@@ -38,57 +36,63 @@ export default function ChallengesPage() {
     user && firestore ? collection(firestore, `users/${user.uid}/challenges`) : null
   );
 
-  useEffect(() => {
-    // Generate featured challenges on component mount
-    const generateFeatured = async () => {
-        setLoadingFeatured(true);
-        try {
+  const generateSuggestions = useCallback(async (type: 'personal' | 'team') => {
+      if (type === 'personal') setLoadingSuggestions(true);
+      if (type === 'team') setLoadingTeams(true);
+
+      try {
             const result = await personalizedFitnessChallenges({
-                fitnessLevel: 'intermediate',
-                preferences: 'general',
-                goals: 'fitness',
-                availableTime: '30 minutes'
+                fitnessLevel: type === 'personal' ? 'intermediate' : 'beginner',
+                preferences: type === 'personal' ? 'general' : 'walking',
+                goals: type === 'personal' ? 'fitness' : 'team activity',
+                availableTime: type === 'personal' ? '30 minutes' : 'any'
             });
-            // We give it a temporary ID for the key, and some mock progress
-            setFeaturedChallenges([{ ...result, id: 'featured-1', progress: 5, total: 30 }]);
-        } catch(e) {
-            toast({ variant: 'destructive', title: "خطا در دریافت چالش‌های ویژه" })
-        } finally {
-            setLoadingFeatured(false);
-        }
-    }
-    generateFeatured();
+            const newChallenge: Challenge = {
+                ...result,
+                id: `${type}-${Date.now()}`,
+                progress: type === 'personal' ? 5 : 60,
+                total: type === 'personal' ? 30 : 100,
+            };
+
+            if (type === 'personal') {
+                setSuggestedChallenges([newChallenge]);
+            } else {
+                setTeamChallenges([newChallenge]);
+            }
+      } catch (e) {
+          toast({ variant: 'destructive', title: "خطا در دریافت چالش‌ها" })
+      } finally {
+          if (type === 'personal') setLoadingSuggestions(false);
+          if (type === 'team') setLoadingTeams(false);
+      }
   }, [toast]);
 
   useEffect(() => {
-    // Generate team challenges on component mount
-    const generateTeam = async () => {
-        setLoadingTeams(true);
-        try {
-            const result = await personalizedFitnessChallenges({
-                fitnessLevel: 'beginner',
-                preferences: 'walking',
-                goals: 'team activity',
-                availableTime: 'any'
-            });
-            setTeamChallenges([{ ...result, id: 'team-1', progress: 60, total: 100 }]);
-        } catch (e) {
-             toast({ variant: 'destructive', title: "خطا در دریافت چالش‌های تیمی" })
-        } finally {
-            setLoadingTeams(false);
-        }
-    }
-    generateTeam();
-  }, [toast])
+    // Generate initial challenges on component mount
+    generateSuggestions('personal');
+    generateSuggestions('team');
+  }, [generateSuggestions]);
 
-  const handleSaveChallenge = (challenge: Challenge) => {
+
+  const handleSaveChallenge = async (challenge: Challenge) => {
     if (!user || !firestore) {
         toast({variant: 'destructive', title: 'برای ذخیره چالش باید وارد شوید.'});
         return;
     }
-    // In a real app, you would use addDoc here to save it to Firestore
-    console.log("Saving challenge:", challenge);
-    toast({ title: "چالش ذخیره شد!", description: `"${challenge.challengeName}" به چالش‌های شما اضافه شد.`});
+    
+    try {
+        const challengesRef = collection(firestore, `users/${user.uid}/challenges`);
+        await addDoc(challengesRef, {
+            ...challenge,
+            progress: 1, // Start at day 1
+            total: 30, // Assume 30 days
+            createdAt: serverTimestamp(),
+        });
+        toast({ title: "چالش ذخیره شد!", description: `"${challenge.challengeName}" به چالش‌های شما اضافه شد.`});
+    } catch(e) {
+        console.error("Error saving challenge:", e);
+        toast({ variant: "destructive", title: "خطا در ذخیره چالش" });
+    }
   }
 
 
@@ -111,11 +115,12 @@ export default function ChallengesPage() {
             </TabsList>
             <TabsContent value="personal" className="space-y-6 mt-4">
                 <Section 
-                    title="چالش‌های ویژه" 
+                    title="چالش‌های پیشنهادی" 
                     icon={Star} 
-                    challenges={featuredChallenges} 
-                    isLoading={loadingFeatured}
+                    challenges={suggestedChallenges} 
+                    isLoading={loadingSuggestions}
                     onSave={handleSaveChallenge}
+                    onGenerateMore={() => generateSuggestions('personal')}
                 />
                 <Section 
                     title="چالش‌های شخصی شما" 
@@ -138,11 +143,12 @@ export default function ChallengesPage() {
                     </Card>
                   </Link>
                 <Section 
-                    title="چالش‌های تیمی" 
+                    title="چالش‌های تیمی پیشنهادی" 
                     icon={Users} 
                     challenges={teamChallenges}
                     isLoading={loadingTeams}
                     onSave={handleSaveChallenge}
+                    onGenerateMore={() => generateSuggestions('team')}
                  />
             </TabsContent>
         </Tabs>
@@ -157,71 +163,76 @@ interface SectionProps {
     isLoading: boolean;
     onSave?: (challenge: Challenge) => void;
     isPersonal?: boolean;
+    onGenerateMore?: () => void;
 }
 
-function Section({ title, icon: Icon, challenges, isLoading, onSave, isPersonal = false }: SectionProps) {
-    if (isLoading) {
-        return (
-            <div>
-                <h2 className="text-xl font-bold flex items-center gap-2 mb-4">
-                    <Icon className="h-5 w-5 text-primary" />
-                    {title}
-                </h2>
+function Section({ title, icon: Icon, challenges, isLoading, onSave, isPersonal = false, onGenerateMore }: SectionProps) {
+
+    const renderContent = () => {
+        if (isLoading) {
+            return (
                 <div className="flex items-center justify-center p-8">
                     <Loader2 className="h-8 w-8 animate-spin" />
                 </div>
-            </div>
-        )
-    }
+            );
+        }
 
-    if (challenges.length === 0 && isPersonal) {
-        return (
-             <div>
-                <h2 className="text-xl font-bold flex items-center gap-2 mb-4">
-                    <Icon className="h-5 w-5 text-primary" />
-                    {title}
-                </h2>
-                <Card className="glass-card text-center p-6">
+        if (challenges.length === 0) {
+            if (isPersonal) {
+                return (
+                    <Card className="glass-card text-center p-6">
+                        <CardDescription>
+                            شما هنوز چالشی نساخته‌اید.
+                            <br/>
+                            <Button variant="link" asChild><Link href="/challenges/new">یکی بسازید!</Link></Button>
+                        </CardDescription>
+                    </Card>
+                );
+            }
+             return (
+                 <Card className="glass-card text-center p-6">
                     <CardDescription>
-                        شما هنوز چالشی نساخته‌اید.
-                        <br/>
-                        <Button variant="link" asChild><Link href="/challenges/new">یکی بسازید!</Link></Button>
+                       پیشنهادی یافت نشد. دوباره تلاش کنید.
                     </CardDescription>
                 </Card>
-            </div>
-        )
-    }
+             );
+        }
 
-    if (challenges.length === 0) return null;
-
-    return (
-        <div>
-            <h2 className="text-xl font-bold flex items-center gap-2 mb-4">
-                <Icon className="h-5 w-5 text-primary" />
-                {title}
-            </h2>
+        return (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {challenges.map(challenge => (
                     <ChallengeCard key={challenge.id} challenge={challenge} onSave={onSave} isPersonal={isPersonal} />
                 ))}
             </div>
+        );
+    }
+
+
+    return (
+        <div>
+            <div className="flex justify-between items-center mb-4">
+                <h2 className="text-xl font-bold flex items-center gap-2">
+                    <Icon className="h-5 w-5 text-primary" />
+                    {title}
+                </h2>
+                {onGenerateMore && (
+                    <Button variant="ghost" size="sm" onClick={onGenerateMore} disabled={isLoading}>
+                        <RefreshCw className={`ml-2 h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
+                        پیشنهاد جدید
+                    </Button>
+                )}
+            </div>
+            {renderContent()}
         </div>
     )
 }
 
 
 function ChallengeCard({ challenge, onSave, isPersonal }: { challenge: Challenge, onSave?: (challenge: Challenge) => void, isPersonal: boolean }) {
-    const getIcon = (type?: string) => {
-        if (isPersonal) return Zap;
-        if (type === 'team') return Users;
-        return Flame;
-    }
     const color = isPersonal ? 'text-purple-400' : (challenge.id.includes('team') ? 'text-blue-400' : 'text-orange-400');
-    const Icon = getIcon(challenge.id);
+    const Icon = isPersonal ? Zap : (challenge.id.includes('team') ? Users : Star);
 
-    // Prepare challenge data for navigation
     const handleNavigation = (e: React.MouseEvent<HTMLAnchorElement>) => {
-        // Store the full challenge object to be read by the detail page
         sessionStorage.setItem('selectedChallenge', JSON.stringify(challenge));
     };
 
@@ -249,7 +260,7 @@ function ChallengeCard({ challenge, onSave, isPersonal }: { challenge: Challenge
                     )}
                 </CardContent>
             </Link>
-            {onSave && (
+            {!isPersonal && onSave && (
                  <div className="p-4 pt-0">
                     <Button variant="secondary" size="sm" className="w-full" onClick={() => onSave(challenge)}>
                         <Plus className="ml-2 h-4 w-4" />
@@ -261,3 +272,4 @@ function ChallengeCard({ challenge, onSave, isPersonal }: { challenge: Challenge
     );
 }
 
+    
