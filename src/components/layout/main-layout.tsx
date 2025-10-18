@@ -7,15 +7,16 @@ import BottomNav from './bottom-nav';
 import { Plus, Dumbbell, Pizza } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
+import { cn } from '@/lib/utils';
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   const [isFabOpen, setIsFabOpen] = useState(false);
 
   return (
     <div className="flex justify-center bg-muted/40">
-      <div className="relative flex h-screen w-full max-w-md flex-col overflow-y-auto bg-background shadow-2xl">
+      <div className={cn("relative flex h-screen w-full max-w-md flex-col overflow-hidden bg-background shadow-2xl")}>
         <Header />
-        <main className="flex-1 overflow-y-auto">{children}</main>
+        <main className="flex-1 overflow-y-auto no-scrollbar">{children}</main>
         <BottomNav />
         <div className="fixed bottom-20 right-[calc(50%-12rem)] md:right-auto md:end-4 z-50">
           <AnimatePresence>

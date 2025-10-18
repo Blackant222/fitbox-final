@@ -72,6 +72,16 @@ body {
   }
 }
 
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+  }
+}
+
 @layer components {
   .glass-card {
     @apply bg-card/60 dark:bg-card/40 backdrop-blur-lg border border-white/10 dark:border-white/5;
