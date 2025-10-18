@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Sparkles, Lightbulb, ChefHat, Loader2 } from 'lucide-react';
+import { Sparkles, Lightbulb, ChefHat, Loader2, AlertTriangle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { generateRecipeIdeas } from '@/ai/flows/recipe-generation-from-ingredients';
 import type {
@@ -15,6 +15,7 @@ import type {
 } from '@/ai/prompts/recipe-generation-from-ingredients.prompt';
 import Link from 'next/link';
 import { Switch } from '@/components/ui/switch';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export default function MealPlannerPage() {
   const { toast } = useToast();
@@ -23,6 +24,7 @@ export default function MealPlannerPage() {
   const [goals, setGoals] = useState('weight loss');
   const [recipeIdeas, setRecipeIdeas] = useState<RecipeGenerationOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
 
   const handleGenerate = async () => {
     if (!ingredients) {
@@ -36,6 +38,7 @@ export default function MealPlannerPage() {
     
     setIsLoading(true);
     setRecipeIdeas(null);
+    setAiError(null);
 
     const dietaryPreferences = Object.entries(preferences)
       .filter(([, value]) => value)
@@ -50,9 +53,14 @@ export default function MealPlannerPage() {
 
     try {
       const result = await generateRecipeIdeas(input);
-      setRecipeIdeas(result);
+      if (result.error) {
+        setAiError(result.error);
+      } else {
+        setRecipeIdeas(result);
+      }
     } catch (error) {
       console.error(error);
+      setAiError("خطا در ارتباط با هوش مصنوعی. لطفا دوباره تلاش کنید.");
       toast({
         variant: "destructive",
         title: "خطا در ارتباط با هوش مصنوعی",
@@ -114,7 +122,17 @@ export default function MealPlannerPage() {
         </div>
       )}
 
-      {recipeIdeas && (
+      {aiError && (
+        <Alert variant="destructive">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertTitle>خطا</AlertTitle>
+          <AlertDescription>
+            {aiError}
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {recipeIdeas && recipeIdeas.recipeIdeas && (
         <div className="space-y-4">
             <h2 className="text-xl font-bold flex items-center gap-2"><Lightbulb className="text-yellow-400" /> دستورپخت‌های پیشنهادی</h2>
             {recipeIdeas.recipeIdeas.map((idea, index) => (
