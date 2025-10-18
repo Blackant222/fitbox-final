@@ -30,6 +30,13 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  serverActions: {
+    bodySizeLimit: '2mb',
+    // Allow up to 2 minutes for AI-intensive actions.
+    // Note: Vercel Pro has a 120s limit on Serverless functions.
+    // Hobby tier has a 60s limit. Adjust as needed.
+    executionTimeout: 120,
+  },
 };
 
 export default nextConfig;
