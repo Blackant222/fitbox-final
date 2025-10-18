@@ -65,7 +65,7 @@ export default function BottomNav() {
             <SheetTrigger asChild>
                 <Button
                     size="icon"
-                    className="absolute left-1/2 -translate-x-1/2 -top-8 flex h-16 w-16 items-center justify-center rounded-full glass-card shadow-2xl transition-transform duration-300 hover:scale-105 active:scale-95 border-primary/50"
+                    className="absolute left-1/2 -translate-x-1/2 -top-8 flex h-16 w-16 items-center justify-center rounded-full bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60 shadow-2xl transition-transform duration-300 hover:scale-105 active:scale-95 border"
                 >
                     <Plus className="h-8 w-8 text-primary" />
                     <span className="sr-only">افزودن</span>
