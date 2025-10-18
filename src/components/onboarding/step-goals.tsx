@@ -56,6 +56,7 @@ export default function StepGoals({ data, onUpdate, onNext, onBack }: Props) {
                 <RadioGroupItem value={level.id} id={`level-${level.id}`} className="sr-only" />
                 <Label
                   htmlFor={`level-${level.id}`}
+                  data-state={data.fitnessLevel === level.id ? 'checked' : 'unchecked'}
                   className="flex flex-col items-center justify-center gap-2 cursor-pointer rounded-lg border p-4 transition-colors hover:bg-muted/50 data-[state=checked]:bg-primary/10 data-[state=checked]:border-primary"
                 >
                   <level.icon className="w-8 h-8" />
