@@ -11,12 +11,17 @@ import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { personalizedFitnessChallenges, PersonalizedFitnessChallengesInput, PersonalizedFitnessChallengesOutput } from '@/ai/flows/personalized-fitness-challenges';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useUser } from '@/firebase';
+import { useFirestore } from '@/firebase';
+import { addDoc, collection } from 'firebase/firestore';
 
 export default function NewChallengePage() {
   const router = useRouter();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [challenge, setChallenge] = useState<PersonalizedFitnessChallengesOutput | null>(null);
+  const { user } = useUser();
+  const firestore = useFirestore();
 
   const [form, setForm] = useState<PersonalizedFitnessChallengesInput>({
       fitnessLevel: "beginner",
@@ -29,7 +34,6 @@ export default function NewChallengePage() {
     setIsLoading(true);
     setChallenge(null);
     try {
-      // In a real app, we would save this to Firestore.
       const result = await personalizedFitnessChallenges(form);
       setChallenge(result);
       toast({ title: "چالش شما ساخته شد!", description: "می‌توانید آن را شروع کرده یا ذخیره کنید." });
@@ -41,11 +45,27 @@ export default function NewChallengePage() {
     }
   };
   
-  const handleStartChallenge = () => {
-      // Logic to save the challenge and navigate
-      toast({title: "چالش ذخیره و شروع شد!", description: "موفق باشید!"})
-      router.push('/challenges');
-  }
+  const handleStartChallenge = async () => {
+    if (!user || !firestore || !challenge) {
+        toast({ variant: "destructive", title: "خطا", description: "برای ذخیره چالش باید وارد شوید." });
+        return;
+    }
+    
+    try {
+        const challengesRef = collection(firestore, `users/${user.uid}/challenges`);
+        await addDoc(challengesRef, {
+            ...challenge,
+            progress: 1,
+            total: 30, // Assuming 30 days for now
+            createdAt: new Date(),
+        });
+        toast({ title: "چالش ذخیره و شروع شد!", description: "موفق باشید!" });
+        router.push('/challenges');
+    } catch(e) {
+        console.error("Error saving challenge:", e);
+        toast({ variant: "destructive", title: "خطا در ذخیره چالش" });
+    }
+  };
 
   return (
     <div className="container mx-auto p-4 md:p-6 pb-24">
@@ -101,7 +121,7 @@ export default function NewChallengePage() {
                 >
                     <Card className="glass-card">
                         <CardHeader>
-                        <CardTitle>چالش شخصی‌سازی شده با هوش مصنوعی</CardTitle>
+                        <CardTitle>چالش شخصی‌سازی شده</CardTitle>
                         <CardDescription>به چند سوال پاسخ دهید تا یک چالش متناسب با خودتان بسازیم.</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
