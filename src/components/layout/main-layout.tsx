@@ -25,18 +25,20 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
       <div className={cn("relative flex h-screen w-full max-w-md flex-col overflow-hidden bg-background shadow-2xl no-scrollbar")}>
         <Header />
         <main className="flex-1 overflow-y-auto no-scrollbar">{children}</main>
-        <BottomNav />
-        
+
         <Sheet open={isFabOpen} onOpenChange={setIsFabOpen}>
-          <SheetTrigger asChild>
-             <Button
-              size="icon"
-              className="fixed bottom-24 right-6 z-50 rounded-full h-16 w-16 bg-accent text-accent-foreground shadow-2xl hover:bg-accent/90 transition-transform duration-300 active:scale-95"
-            >
-                <Plus className="h-8 w-8" />
-              <span className="sr-only">افزودن</span>
-            </Button>
-          </SheetTrigger>
+            <div className="relative">
+                <BottomNav />
+                <SheetTrigger asChild>
+                    <Button
+                    size="icon"
+                    className="absolute bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-full h-16 w-16 bg-accent text-accent-foreground shadow-2xl hover:bg-accent/90 transition-transform duration-300 active:scale-95"
+                    >
+                        <Plus className="h-8 w-8" />
+                    <span className="sr-only">افزودن</span>
+                    </Button>
+                </SheetTrigger>
+            </div>
           <SheetContent side="bottom" className="rounded-t-2xl">
             <SheetHeader>
               <SheetTitle>چه چیزی اضافه می‌کنید؟</SheetTitle>

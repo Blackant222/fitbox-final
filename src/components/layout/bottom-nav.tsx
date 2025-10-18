@@ -1,6 +1,7 @@
 
 "use client";
 
+import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Home, Dumbbell, Apple, Trophy } from 'lucide-react';
@@ -24,8 +25,8 @@ export default function BottomNav() {
           const isActive = pathname === item.href;
           return (
             <Link
-              href={item.href}
               key={item.href}
+              href={item.href}
               className={cn(
                 'flex flex-col items-center justify-center w-full h-full text-sm font-medium transition-colors',
                 isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
