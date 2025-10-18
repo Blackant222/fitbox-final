@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from "@/components/ui/button";
 import CaloriesOverview from "@/components/dashboard/calories-overview";
 import Link from "next/link";
-import { Plus, Camera, UtensilsCross, ScanLine } from "lucide-react";
+import { Plus, Camera, UtensilsCrossed, ScanLine } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -93,7 +93,7 @@ export default function NutritionPage() {
               </Button>
               <Button variant="outline" className="h-24 flex-col gap-2" asChild>
                  <Link href="/nutrition/meal-planner">
-                    <UtensilsCross className="h-8 w-8" />
+                    <UtensilsCrossed className="h-8 w-8" />
                     <span>برنامه‌ریزی دستور پخت</span>
                 </Link>
               </Button>
