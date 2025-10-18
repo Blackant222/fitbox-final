@@ -61,8 +61,17 @@ export default function StepCompletion({ data, onFinish, onBack }: Props) {
   }, [data, toast]);
 
   const handleFinishWithStorage = () => {
+      const now = new Date().getTime();
+      const finalUserData: UserOnboardingData = {
+        ...data,
+        calorieGoal: calorieGoal || Math.round(bmr * 1.375),
+        bmr: bmr,
+        lastUpdated: now,
+      };
+
       localStorage.setItem('onboardingComplete', 'true');
-      localStorage.setItem('userData', JSON.stringify(data));
+      localStorage.setItem('userData', JSON.stringify(finalUserData));
+      localStorage.setItem('lastUpdateCheck', now.toString());
       onFinish();
   }
 
