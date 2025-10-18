@@ -28,7 +28,6 @@ export default function AiCoachPage() {
   const [bodyAnalysisFile, setBodyAnalysisFile] = useState<File | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [workoutPlan, setWorkoutPlan] = useState<WorkoutPlanOutput | null>(null);
-  const [generationProgress, setGenerationProgress] = useState(0);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -54,10 +53,6 @@ export default function AiCoachPage() {
       }
     }
   };
-  
-  const handleProgressUpdate = (progress: number) => {
-      setGenerationProgress(progress);
-  }
 
   const handleGeneratePlan = async () => {
     if (!userData) {
@@ -67,7 +62,6 @@ export default function AiCoachPage() {
 
     setIsGenerating(true);
     setWorkoutPlan(null);
-    setGenerationProgress(0);
 
     let bodyAnalysisDataUri: string | undefined;
     if (bodyAnalysisFile) {
@@ -97,7 +91,7 @@ export default function AiCoachPage() {
     };
     
     try {
-      const result = await generateWorkoutPlan(input, handleProgressUpdate);
+      const result = await generateWorkoutPlan(input);
       setWorkoutPlan(result);
       localStorage.setItem('workoutPlan', JSON.stringify(result));
       toast({ title: 'برنامه تمرینی شما آماده است!' });
@@ -189,7 +183,7 @@ export default function AiCoachPage() {
 
             <Button onClick={handleGeneratePlan} className="w-full" disabled={isGenerating}>
               {isGenerating ? <Loader2 className="ml-2 h-4 w-4 animate-spin" /> : <Bot className="ml-2 h-4 w-4" />}
-              {isGenerating ? `در حال ساخت... ${generationProgress}%` : 'ساختن برنامه تمرینی'}
+              {isGenerating ? 'در حال ساخت...' : 'ساختن برنامه تمرینی'}
             </Button>
           </CardContent>
         </Card>

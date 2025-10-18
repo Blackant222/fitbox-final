@@ -34,8 +34,7 @@ const weeklyWorkoutPlanGeneratorFlow = ai.defineFlow(
 
 // The main exported function that constructs the full 30-day plan.
 export async function generateWorkoutPlan(
-  input: WorkoutPlanInput,
-  onProgress?: (progress: number) => void
+  input: WorkoutPlanInput
 ): Promise<WorkoutPlanOutput> {
   const fullPlan: WorkoutPlanOutput = { plan: [] };
   let previousWeekPlan: WeeklyWorkoutPlanOutputSchema | undefined = undefined;
@@ -57,10 +56,6 @@ export async function generateWorkoutPlan(
     
     fullPlan.plan.push(...adjustedDays);
     previousWeekPlan = weeklyPlan; // Pass the result of this week to the next iteration.
-
-    if(onProgress) {
-        onProgress(Math.round((week / NUM_WEEKS) * 100));
-    }
   }
 
   // Ensure plan is exactly 30 days
