@@ -62,7 +62,6 @@ export default function BottomNav() {
         <Sheet open={isSheetOpen} onOpenChange={setSheetOpen}>
           <SheetTrigger asChild>
             <Button
-              size="icon"
               className="absolute left-1/2 -translate-x-1/2 -top-8 flex h-16 w-16 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-2xl transition-transform duration-300 hover:bg-accent/90 active:scale-95"
             >
               <Plus className="h-8 w-8" />
