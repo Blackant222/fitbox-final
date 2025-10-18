@@ -11,17 +11,12 @@ import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { personalizedFitnessChallenges, PersonalizedFitnessChallengesInput, PersonalizedFitnessChallengesOutput } from '@/ai/flows/personalized-fitness-challenges';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useUser } from '@/firebase';
-import { useFirestore } from '@/firebase';
-import { addDoc, collection } from 'firebase/firestore';
 
 export default function NewChallengePage() {
   const router = useRouter();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [challenge, setChallenge] = useState<PersonalizedFitnessChallengesOutput | null>(null);
-  const { user } = useUser();
-  const firestore = useFirestore();
 
   const [form, setForm] = useState<PersonalizedFitnessChallengesInput>({
       fitnessLevel: "beginner",
@@ -45,20 +40,27 @@ export default function NewChallengePage() {
     }
   };
   
-  const handleStartChallenge = async () => {
-    if (!user || !firestore || !challenge) {
-        toast({ variant: "destructive", title: "خطا", description: "برای ذخیره چالش باید وارد شوید." });
+  const handleStartChallenge = () => {
+    if (!challenge) {
+        toast({ variant: "destructive", title: "خطا", description: "چالشی برای ذخیره کردن وجود ندارد." });
         return;
     }
     
     try {
-        const challengesRef = collection(firestore, `users/${user.uid}/challenges`);
-        await addDoc(challengesRef, {
+        const storedChallenges = localStorage.getItem('myChallenges');
+        const myChallenges = storedChallenges ? JSON.parse(storedChallenges) : [];
+        
+        const newChallenge = {
             ...challenge,
+            id: `personal-${Date.now()}`,
             progress: 1,
             total: 30, // Assuming 30 days for now
-            createdAt: new Date(),
-        });
+            createdAt: new Date().toISOString(),
+        };
+
+        const updatedChallenges = [...myChallenges, newChallenge];
+        localStorage.setItem('myChallenges', JSON.stringify(updatedChallenges));
+
         toast({ title: "چالش ذخیره و شروع شد!", description: "موفق باشید!" });
         router.push('/challenges');
     } catch(e) {

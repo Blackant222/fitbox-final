@@ -4,13 +4,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Award, Filter, Flame, Plus, Users, Zap, Star, UserPlus, Loader2, RefreshCw } from 'lucide-react';
+import { Plus, Users, Zap, Star, UserPlus, Loader2, RefreshCw } from 'lucide-react';
 import Link from 'next/link';
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useUser, useFirestore } from '@/firebase';
-import { useCollection } from '@/firebase/firestore';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { type PersonalizedFitnessChallengesOutput, personalizedFitnessChallenges } from '@/ai/flows/personalized-fitness-challenges';
 import { useToast } from '@/hooks/use-toast';
 
@@ -22,19 +19,29 @@ type Challenge = {
 
 
 export default function ChallengesPage() {
-  const { user } = useUser();
-  const firestore = useFirestore();
   const { toast } = useToast();
 
+  const [myChallenges, setMyChallenges] = useState<Challenge[]>([]);
   const [suggestedChallenges, setSuggestedChallenges] = useState<Challenge[]>([]);
   const [teamChallenges, setTeamChallenges] = useState<Challenge[]>([]);
+  
+  const [loadingMyChallenges, setLoadingMyChallenges] = useState(true);
   const [loadingSuggestions, setLoadingSuggestions] = useState(true);
   const [loadingTeams, setLoadingTeams] = useState(true);
 
-  // Real data from Firestore for user's challenges
-  const { data: myChallenges, loading: loadingMyChallenges } = useCollection<Challenge>(
-    user && firestore ? collection(firestore, `users/${user.uid}/challenges`) : null
-  );
+  useEffect(() => {
+    // Load user's challenges from localStorage
+    const storedChallenges = localStorage.getItem('myChallenges');
+    if (storedChallenges) {
+        setMyChallenges(JSON.parse(storedChallenges));
+    }
+    setLoadingMyChallenges(false);
+
+    // Generate initial suggestions
+    generateSuggestions('personal');
+    generateSuggestions('team');
+  }, []);
+
 
   const generateSuggestions = useCallback(async (type: 'personal' | 'team') => {
       if (type === 'personal') setLoadingSuggestions(true);
@@ -67,32 +74,20 @@ export default function ChallengesPage() {
       }
   }, [toast]);
 
-  useEffect(() => {
-    // Generate initial challenges on component mount
-    generateSuggestions('personal');
-    generateSuggestions('team');
-  }, [generateSuggestions]);
 
+  const handleSaveChallenge = async (challengeToSave: Challenge) => {
+    const newChallenge: Challenge = {
+        ...challengeToSave,
+        id: `personal-${Date.now()}`,
+        progress: 1, // Start at day 1
+        total: 30, // Assume 30 days
+    };
 
-  const handleSaveChallenge = async (challenge: Challenge) => {
-    if (!user || !firestore) {
-        toast({variant: 'destructive', title: 'برای ذخیره چالش باید وارد شوید.'});
-        return;
-    }
+    const updatedChallenges = [...myChallenges, newChallenge];
+    setMyChallenges(updatedChallenges);
+    localStorage.setItem('myChallenges', JSON.stringify(updatedChallenges));
     
-    try {
-        const challengesRef = collection(firestore, `users/${user.uid}/challenges`);
-        await addDoc(challengesRef, {
-            ...challenge,
-            progress: 1, // Start at day 1
-            total: 30, // Assume 30 days
-            createdAt: serverTimestamp(),
-        });
-        toast({ title: "چالش ذخیره شد!", description: `"${challenge.challengeName}" به چالش‌های شما اضافه شد.`});
-    } catch(e) {
-        console.error("Error saving challenge:", e);
-        toast({ variant: "destructive", title: "خطا در ذخیره چالش" });
-    }
+    toast({ title: "چالش ذخیره شد!", description: `"${newChallenge.challengeName}" به چالش‌های شما اضافه شد.`});
   }
 
 
