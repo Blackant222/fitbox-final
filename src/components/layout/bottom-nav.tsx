@@ -32,7 +32,7 @@ export default function BottomNav() {
   return (
     <div className="sticky bottom-4 z-40 w-[calc(100%-2rem)] self-center">
       <div className="relative">
-        <nav className="relative h-20 w-full rounded-2xl border bg-card/60 dark:bg-card/40 backdrop-blur-lg shadow-2xl">
+        <nav className="relative h-20 w-full rounded-2xl border bg-card/60 dark:bg-card/40 backdrop-blur-xl shadow-2xl">
           <div className="relative flex justify-around items-center h-full max-w-lg mx-auto">
             {navItems.slice(0, 2).map((item) => {
               const isActive = pathname === item.href;
@@ -95,7 +95,7 @@ export default function BottomNav() {
         </nav>
         <Sheet open={isSheetOpen} onOpenChange={setSheetOpen}>
             <SheetTrigger asChild>
-                <Button
+                 <Button
                     size="icon"
                     className="absolute left-1/2 -translate-x-1/2 -top-8 flex h-16 w-16 items-center justify-center rounded-full bg-background/50 backdrop-blur-lg shadow-2xl transition-transform duration-300 hover:scale-105 active:scale-95 border border-white/20"
                 >
