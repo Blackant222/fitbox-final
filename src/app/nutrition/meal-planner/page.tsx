@@ -8,7 +8,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Sparkles, Lightbulb, ChefHat, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { generateRecipeIdeas, RecipeGenerationInput, RecipeGenerationOutput } from '@/ai/flows/recipe-generation-from-ingredients';
+import { generateRecipeIdeas } from '@/ai/flows/recipe-generation-from-ingredients';
+import type {
+  RecipeGenerationInput,
+  RecipeGenerationOutput,
+} from '@/ai/prompts/recipe-generation-from-ingredients.prompt';
 import Link from 'next/link';
 import { Switch } from '@/components/ui/switch';
 
