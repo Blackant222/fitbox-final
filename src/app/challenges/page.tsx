@@ -65,9 +65,9 @@ const myChallenges = [
     difficulty: 'easy',
     progress: 2,
     total: 7,
-    icon: Bot,
+    icon: Zap,
     color: 'text-purple-400',
-    description: 'یک چالش سریع و موثر که توسط هوش مصنوعی برای شما ساخته شده.'
+    description: 'یک چالش سریع و موثر برای روزهای شلوغ.'
   },
 ]
 
@@ -92,7 +92,7 @@ export default function ChallengesPage() {
             </TabsList>
             <TabsContent value="personal" className="space-y-6 mt-4">
                 <Section title="چالش‌های ویژه" icon={Star} challenges={featuredChallenges} />
-                <Section title="چالش‌های شخصی شما" icon={Bot} challenges={myChallenges} />
+                <Section title="چالش‌های شخصی شما" icon={Zap} challenges={myChallenges} />
             </TabsContent>
              <TabsContent value="team" className="space-y-6 mt-4">
                  <Link href="/teams/new">
