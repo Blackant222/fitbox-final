@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { User, Bell, Palette, LogOut, Save, Download, FileText, Shield, FileJson } from 'lucide-react';
+import { User, Bell, Palette, LogOut, Save, Download, FileText, Shield, FileJson, Edit, Check } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { useTheme } from 'next-themes';
 import { useToast } from '@/hooks/use-toast';
@@ -38,8 +38,10 @@ export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
   const { toast } = useToast();
   const [selectedGoals, setSelectedGoals] = useState(['weight-loss']);
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
 
   const handleSave = () => {
+      setIsEditingProfile(false);
       toast({
           title: "تنظیمات ذخیره شد",
           description: "تغییرات شما با موفقیت اعمال شد."
@@ -66,9 +68,14 @@ export default function SettingsPage() {
       <h1 className="text-2xl font-bold">تنظیمات</h1>
 
       <Card className="glass-card">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2"><User /> پروفایل</CardTitle>
-          <CardDescription>اطلاعات شخصی و اهداف خود را مدیریت کنید.</CardDescription>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <div>
+            <CardTitle className="flex items-center gap-2"><User /> پروفایل</CardTitle>
+            <CardDescription>اطلاعات شخصی و اهداف خود را مدیریت کنید.</CardDescription>
+          </div>
+           <Button variant="ghost" size="icon" onClick={() => setIsEditingProfile(!isEditingProfile)}>
+            {isEditingProfile ? <Check className="text-green-500" /> : <Edit />}
+          </Button>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="flex items-center gap-4">
@@ -76,20 +83,20 @@ export default function SettingsPage() {
               <AvatarImage src="https://images.unsplash.com/photo-1540569014015-19a7be504e3a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjA3MzA4MTF8MA&ixlib=rb-4.1.0&q=80&w=1080" />
               <AvatarFallback>A</AvatarFallback>
             </Avatar>
-            <Button variant="outline">تغییر عکس</Button>
+            <Button variant="outline" disabled={!isEditingProfile}>تغییر عکس</Button>
           </div>
           <div className="space-y-2">
             <Label htmlFor="name">نام</Label>
-            <Input id="name" defaultValue="علی" dir="rtl" />
+            <Input id="name" defaultValue="علی" dir="rtl" readOnly disabled className="disabled:opacity-100 disabled:cursor-not-allowed" />
           </div>
            <div className="grid grid-cols-2 gap-4">
                <div className="space-y-2">
                 <Label htmlFor="weight">وزن (کیلوگرم)</Label>
-                <Input id="weight" type="number" defaultValue="75" dir="rtl" />
+                <Input id="weight" type="number" defaultValue="75" dir="rtl" disabled={!isEditingProfile} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="height">قد (سانتی‌متر)</Label>
-                <Input id="height" type="number" defaultValue="180" dir="rtl" />
+                <Input id="height" type="number" defaultValue="180" dir="rtl" disabled={!isEditingProfile} />
               </div>
            </div>
            <div className="space-y-3">
@@ -101,6 +108,7 @@ export default function SettingsPage() {
                             id={goal.id} 
                             checked={selectedGoals.includes(goal.id)}
                             onCheckedChange={() => handleGoalChange(goal.id)}
+                            disabled={!isEditingProfile}
                         />
                         <label
                           htmlFor={goal.id}
@@ -122,7 +130,7 @@ export default function SettingsPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
-            <Label htmlFor="push-notifications" className="flex-1">اعلان‌های পুশ (چالش‌ها، تیم‌ها)</Label>
+            <Label htmlFor="push-notifications" className="flex-1">اعلان‌های পুש (چالش‌ها، تیم‌ها)</Label>
             <Switch id="push-notifications" defaultChecked dir="rtl"/>
           </div>
            <div className="flex items-center justify-between">
