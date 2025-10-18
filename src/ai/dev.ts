@@ -1,3 +1,4 @@
+
 import { config } from 'dotenv';
 config();
 
@@ -7,3 +8,4 @@ import '@/ai/flows/personalized-fitness-challenges.ts';
 import '@/ai/flows/calorie-estimation-from-photo.ts';
 import '@/ai/flows/recipe-generation-from-ingredients.ts';
 import '@/ai/flows/fasting-motivation.ts';
+import '@/ai/flows/onboarding-calorie-recommendation.ts';
