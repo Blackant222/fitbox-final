@@ -7,13 +7,14 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  CardDescription,
 } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import CaloriesOverview from '@/components/dashboard/calories-overview';
 import StatCard from '@/components/dashboard/stat-card';
-import { Dumbbell, Flame, Trophy, Lightbulb, Pizza, Award, Bot } from 'lucide-react';
+import { Dumbbell, Flame, Trophy, Lightbulb, Pizza, Award, Bot, ArrowRight } from 'lucide-react';
 import type { ImagePlaceholder } from '@/lib/placeholder-images';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
@@ -21,6 +22,7 @@ import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { UserOnboardingData } from '@/lib/types';
 import UpdateProfileModal from '@/components/dashboard/update-profile-modal';
+import { WorkoutPlanOutput } from '@/ai/flows/ai-workout-plan-generator';
 
 const userAvatar: ImagePlaceholder | undefined = PlaceHolderImages.find(
   (p) => p.id === 'user-avatar'
@@ -65,6 +67,7 @@ const myTeams = [
 export default function DashboardPage() {
     const { toast } = useToast();
     const [userData, setUserData] = React.useState<UserOnboardingData | null>(null);
+    const [workoutPlan, setWorkoutPlan] = React.useState<WorkoutPlanOutput | null>(null);
     const [isUpdateModalOpen, setUpdateModalOpen] = React.useState(false);
 
     React.useEffect(() => {
@@ -81,6 +84,12 @@ export default function DashboardPage() {
                 setUpdateModalOpen(true);
             }
         }
+        
+        const storedWorkoutPlan = localStorage.getItem('workoutPlan');
+        if (storedWorkoutPlan) {
+            setWorkoutPlan(JSON.parse(storedWorkoutPlan));
+        }
+
     }, []);
     
     const handleModalClose = (action: 'updated' | 'snoozed' | 'skipped') => {
@@ -150,16 +159,38 @@ export default function DashboardPage() {
         <div className="col-span-2">
             <Link href="/workouts/ai-coach">
               <Card className="glass-card bg-primary/10 border-primary/30 hover:bg-primary/20 transition-colors">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-lg">
-                    <Bot className="text-primary" />
-                    مربی هوش مصنوعی
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-muted-foreground mb-4">برنامه تمرینی ۳۰ روزه شخصی خود را بر اساس اهداف و سطح آمادگی‌تان دریافت کنید.</p>
-                  <Button className="w-full">ساختن برنامه من</Button>
-                </CardContent>
+                 {workoutPlan ? (
+                    <>
+                      <CardHeader>
+                        <CardTitle className="flex items-center gap-2 text-lg">
+                          <Bot className="text-primary" />
+                          برنامه تمرینی امروز
+                        </CardTitle>
+                        <CardDescription>روز {new Date().getDate() % 30 + 1} از ۳۰</CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="font-semibold text-lg">{workoutPlan.plan[0].focus}</p>
+                        <p className="text-sm text-muted-foreground mb-4">{workoutPlan.plan[0].exercises.length} حرکت</p>
+                        <Button className="w-full">
+                           مشاهده برنامه کامل
+                           <ArrowRight className="mr-2 h-4 w-4" />
+                        </Button>
+                      </CardContent>
+                    </>
+                 ) : (
+                    <>
+                      <CardHeader>
+                        <CardTitle className="flex items-center gap-2 text-lg">
+                          <Bot className="text-primary" />
+                          مربی هوش مصنوعی
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-sm text-muted-foreground mb-4">برنامه تمرینی ۳۰ روزه شخصی خود را بر اساس اهداف و سطح آمادگی‌تان دریافت کنید.</p>
+                        <Button className="w-full">ساختن برنامه من</Button>
+                      </CardContent>
+                    </>
+                 )}
               </Card>
             </Link>
         </div>

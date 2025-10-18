@@ -86,6 +86,7 @@ export default function AiCoachPage() {
     try {
       const result = await generateWorkoutPlan(input);
       setWorkoutPlan(result);
+      localStorage.setItem('workoutPlan', JSON.stringify(result));
       toast({ title: 'برنامه تمرینی شما آماده است!' });
     } catch (e) {
       console.error(e);
