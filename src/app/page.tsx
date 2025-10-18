@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import CaloriesOverview from '@/components/dashboard/calories-overview';
 import StatCard from '@/components/dashboard/stat-card';
-import { Dumbbell, Flame, Trophy, Lightbulb, Pizza, Award } from 'lucide-react';
+import { Dumbbell, Flame, Trophy, Lightbulb, Pizza, Award, Bot } from 'lucide-react';
 import type { ImagePlaceholder } from '@/lib/placeholder-images';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
@@ -146,6 +146,23 @@ export default function DashboardPage() {
         >
             <Progress value={(5/30)*100} className="mt-2 h-2" />
         </StatCard>
+
+        <div className="col-span-2">
+            <Link href="/workouts/ai-coach">
+              <Card className="glass-card bg-primary/10 border-primary/30 hover:bg-primary/20 transition-colors">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-lg">
+                    <Bot className="text-primary" />
+                    مربی هوش مصنوعی
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground mb-4">برنامه تمرینی ۳۰ روزه شخصی خود را بر اساس اهداف و سطح آمادگی‌تان دریافت کنید.</p>
+                  <Button className="w-full">ساختن برنامه من</Button>
+                </CardContent>
+              </Card>
+            </Link>
+        </div>
 
         <div className="col-span-2">
             <Card className="glass-card">
