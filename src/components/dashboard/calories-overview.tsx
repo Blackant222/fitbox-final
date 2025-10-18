@@ -1,5 +1,6 @@
 "use client"
 
+import * as React from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Flame } from "lucide-react"
 import { Pie, PieChart, Cell } from "recharts"
@@ -10,7 +11,12 @@ const chartData = [
 ]
 
 export default function CaloriesOverview() {
-  const totalCalories = chartData.reduce((acc, item) => acc + item.value, 0);
+  const [isClient, setIsClient] = React.useState(false)
+
+  React.useEffect(() => {
+    setIsClient(true)
+  }, [])
+
   const consumedCalories = chartData.find(item => item.name === "مصرفی")?.value || 0;
 
   return (
@@ -23,24 +29,26 @@ export default function CaloriesOverview() {
             <p className="text-3xl font-bold">{consumedCalories}</p>
             <p className="text-sm text-muted-foreground">مصرفی</p>
         </div>
-        <PieChart width={200} height={200}>
-            <Pie
-              data={chartData}
-              dataKey="value"
-              nameKey="name"
-              cx="50%"
-              cy="50%"
-              startAngle={90}
-              endAngle={450}
-              innerRadius={70}
-              outerRadius={85}
-              paddingAngle={0}
-              stroke="none"
-            >
-               <Cell key="cell-0" fill="var(--color-accent)" className="transition-colors" />
-               <Cell key="cell-1" fill="hsl(var(--muted))" className="transition-colors" />
-            </Pie>
-          </PieChart>
+        {isClient && (
+          <PieChart width={200} height={200}>
+              <Pie
+                data={chartData}
+                dataKey="value"
+                nameKey="name"
+                cx="50%"
+                cy="50%"
+                startAngle={90}
+                endAngle={450}
+                innerRadius={70}
+                outerRadius={85}
+                paddingAngle={0}
+                stroke="none"
+              >
+                 <Cell key="cell-0" fill="var(--color-accent)" className="transition-colors" />
+                 <Cell key="cell-1" fill="hsl(var(--muted))" className="transition-colors" />
+              </Pie>
+            </PieChart>
+        )}
       </CardContent>
       <div className="p-4 pt-0 flex justify-around items-center">
           <div className="text-center">
