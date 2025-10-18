@@ -31,7 +31,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
           <SheetTrigger asChild>
              <Button
               size="icon"
-              className="fixed bottom-10 left-1/2 -translate-x-1/2 z-50 rounded-full h-16 w-16 bg-accent text-accent-foreground shadow-2xl hover:bg-accent/90 transition-transform duration-300 active:scale-95"
+              className="fixed bottom-24 right-6 z-50 rounded-full h-16 w-16 bg-accent text-accent-foreground shadow-2xl hover:bg-accent/90 transition-transform duration-300 active:scale-95"
             >
                 <Plus className="h-8 w-8" />
               <span className="sr-only">افزودن</span>

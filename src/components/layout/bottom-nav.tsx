@@ -3,25 +3,19 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Dumbbell, Salad, Trophy, Timer, Settings, Users } from 'lucide-react';
+import { Home, Dumbbell, Apple, Trophy } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 
 const navItems = [
   { href: '/', label: 'خانه', icon: Home },
   { href: '/workouts', label: 'تمرینات', icon: Dumbbell },
+  { href: '/nutrition', label: 'تغذیه', icon: Apple },
   { href: '/challenges', label: 'چالش‌ها', icon: Trophy },
-  { href: '/nutrition', label: 'تغذیه', icon: Salad },
-  { href: '/fasting', label: 'روزه', icon: Timer },
-  { href: '/teams', label: 'تیم‌ها', icon: Users },
-  { href: '/settings', label: 'تنظیمات', icon: Settings },
 ];
 
 export default function BottomNav() {
   const pathname = usePathname();
-
-  // Create a new file for /teams page if it does not exist
-  // and add "به زودی" message.
 
   return (
     <nav className="sticky bottom-0 z-40 h-20 w-full border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -39,7 +33,10 @@ export default function BottomNav() {
             >
               <div className="relative flex flex-col items-center" style={{ fontFamily: 'Vazirmatn, sans-serif' }}>
                 <item.icon className="h-6 w-6" />
-                <span className="text-xs mt-1">{item.label}</span>
+                <span className={cn(
+                  "text-xs mt-1",
+                  isActive ? "text-accent" : "text-muted-foreground"
+                )}>{item.label}</span>
                 {isActive && (
                   <motion.div
                     layoutId="active-nav-indicator"
