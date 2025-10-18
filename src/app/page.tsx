@@ -1,26 +1,26 @@
+
+"use client";
+
+import * as React from 'react';
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from '@/components/ui/carousel';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import CaloriesOverview from '@/components/dashboard/calories-overview';
 import StatCard from '@/components/dashboard/stat-card';
-import { Dumbbell, Flame, Trophy, Lightbulb, Pizza, Clock, Award, Users } from 'lucide-react';
+import { Dumbbell, Flame, Trophy, Lightbulb, Pizza, Award } from 'lucide-react';
 import type { ImagePlaceholder } from '@/lib/placeholder-images';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useToast } from '@/hooks/use-toast';
+import { UserOnboardingData } from '@/lib/types';
+import UpdateProfileModal from '@/components/dashboard/update-profile-modal';
 
 const userAvatar: ImagePlaceholder | undefined = PlaceHolderImages.find(
   (p) => p.id === 'user-avatar'
@@ -63,16 +63,59 @@ const myTeams = [
 
 
 export default function DashboardPage() {
+    const { toast } = useToast();
+    const [userData, setUserData] = React.useState<UserOnboardingData | null>(null);
+    const [isUpdateModalOpen, setUpdateModalOpen] = React.useState(false);
+
+    React.useEffect(() => {
+        const storedUserData = localStorage.getItem('userData');
+        if (storedUserData) {
+            const parsedData: UserOnboardingData = JSON.parse(storedUserData);
+            setUserData(parsedData);
+
+            const lastUpdateCheck = localStorage.getItem('lastUpdateCheck');
+            const now = new Date().getTime();
+            const oneWeek = 7 * 24 * 60 * 60 * 1000;
+
+            if (!lastUpdateCheck || (now - parseInt(lastUpdateCheck, 10)) > oneWeek) {
+                setUpdateModalOpen(true);
+            }
+        }
+    }, []);
+    
+    const handleModalClose = (action: 'updated' | 'snoozed' | 'skipped') => {
+        setUpdateModalOpen(false);
+        const now = new Date().getTime();
+        
+        if (action === 'updated') {
+            toast({
+                title: "پروفایل شما به‌روز شد!",
+                description: "توصیه‌های شما مجدداً محاسبه خواهند شد.",
+            });
+            localStorage.setItem('lastUpdateCheck', now.toString());
+             const storedUserData = localStorage.getItem('userData');
+             if(storedUserData) setUserData(JSON.parse(storedUserData));
+        } else if (action === 'snoozed') {
+            const tomorrow = now + (24 * 60 * 60 * 1000);
+            localStorage.setItem('lastUpdateCheck', tomorrow.toString());
+        } else { // skipped
+             localStorage.setItem('lastUpdateCheck', now.toString());
+        }
+    };
+
+
   return (
+    <>
+    {userData && <UpdateProfileModal isOpen={isUpdateModalOpen} onClose={handleModalClose} userData={userData} />}
     <div className="flex flex-col gap-4 p-4 md:p-6 pb-24">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">سلام، علی!</h1>
+          <h1 className="text-2xl font-bold tracking-tight">سلام، {userData?.name || 'کاربر'}!</h1>
           <p className="text-muted-foreground">امروز برای موفقیت آماده‌ای؟</p>
         </div>
         <Avatar className="h-12 w-12">
            {userAvatar && <AvatarImage src={userAvatar.imageUrl} alt="User avatar" />}
-          <AvatarFallback>A</AvatarFallback>
+          <AvatarFallback>{userData?.name?.charAt(0) || 'U'}</AvatarFallback>
         </Avatar>
       </div>
 
@@ -170,5 +213,6 @@ export default function DashboardPage() {
         </CardContent>
       </Card>
     </div>
+    </>
   );
 }

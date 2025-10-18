@@ -14,4 +14,5 @@ export type UserOnboardingData = {
   bmi: number;
   bmr: number;
   calorieGoal: number;
+  lastUpdated?: number; // timestamp
 };
